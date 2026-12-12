@@ -30,8 +30,10 @@ source revision, include this project's Go integration, and build the product
 with its own application metadata, launchers, configuration directories and
 packaging. Preserve the platform and third-party notices.
 
-`scripts/package-product.sh` assembles a macOS Apple silicon app from the pinned,
-SHA-256-verified open-source IDEA installer and this project's prepared plugins.
+`scripts/package-product.sh` assembles a native Intel or Apple silicon macOS app
+from the matching pinned, SHA-256-verified open-source IDEA installer and this
+project's prepared plugins. `scripts/package-dmg.sh` packages and verifies the
+native app as `macos-x64.dmg` on Intel or `macos-arm64.dmg` on Apple silicon.
 It supplies an application identity, launcher and isolated configuration paths,
 updates product names in the copied OSS application-info resources, preserves
 upstream notices, and applies an ad-hoc signature for local execution. It refuses
@@ -61,9 +63,9 @@ Official references:
 - [Open-source builds and the unified distribution](https://lp.jetbrains.com/intellij-idea-unified-faq/)
 - [IntelliJ Community source build instructions](https://github.com/JetBrains/intellij-community)
 
-The assembled macOS app has passed local ad-hoc signature verification and an
-independent launch with both custom plugins loaded. Selected native workflows
-and outstanding runtime defects are recorded in
-`docs/verification/desktop-smoke-2026-11-08.md`. This is development evidence;
-cross-platform installers, distribution signing, and full product acceptance
-remain open tasks.
+The 2026-11-08 assembled macOS app passed local ad-hoc signature verification
+and launched independently with both custom plugins loaded. That development
+check has its own record, including selected native workflows and runtime
+defects. Published releases carry separate installer evidence for each target.
+Distribution signing and full product acceptance are still open.
+[Desktop smoke check](../docs/verification/desktop-smoke-2026-11-08.md)

@@ -49,6 +49,7 @@ class ReleaseAuditTest(unittest.TestCase):
             'source-inputs.json': self.capture, 'go-checks.json': checks,
             'installed-native-version.log': '2026.1.4\n', 'go-race.jsonl': self.race, 'go-vet.log': '',
             'kotlin-test-results/TEST-Fixture.xml': self.xml}
+        self.mac_intel = None
         self.native_version = {'code': 0, 'stdout': '2026.1.4', 'stderr': ''}
         self.smoke = {'status': 'pass', 'version': self.version, 'installedFilesVerified': 19,
             'nativeVersion': self.native_version,
@@ -73,8 +74,9 @@ class ReleaseAuditTest(unittest.TestCase):
 
     def common_release(self, platform):
         path = self.directory / self.names[platform]
+        target = {'windows': 'windows-x64', 'macos': 'macos-arm64', 'macos-x64': 'macos-x64'}[platform]
         return {'schemaVersion': 1, 'version': self.version, 'sourceCommit': self.source,
-            'target': 'windows-x64' if platform == 'windows' else 'macos-arm64',
+            'target': target,
             'installer': path.name, 'installerBytes': path.stat().st_size, 'installerSha256': a.sha(path)}
 
     def write_proof(self, name, prefix, members):
@@ -87,15 +89,46 @@ class ReleaseAuditTest(unittest.TestCase):
         # CI's actual Mac layout contains a version-specific nested cohort, no native-observations.json.
         self.write_proof('macos-provenance.tar.gz', 'mac-provenance/' + self.version + '-synthetic/', self.mac)
         self.write_proof('windows-provenance.tar.gz', 'windows-provenance/', self.windows)
-        files = sorted(p for p in self.directory.iterdir() if p.name in {*self.names.values(), 'macos-provenance.tar.gz', 'windows-provenance.tar.gz'})
+        proofs = {'macos-provenance.tar.gz', 'windows-provenance.tar.gz'}
+        if self.mac_intel is not None:
+            archive = 'macos-x64-provenance.tar.gz'
+            self.write_proof(archive, 'mac-provenance/' + self.version + '-synthetic/', self.mac_intel)
+            proofs.add(archive)
+        files = sorted(p for p in self.directory.iterdir() if p.name in {*self.names.values(), *proofs})
         (self.directory / 'SHA256SUMS').write_text(''.join(a.sha(p) + '  ' + p.name + '\n' for p in files))
         files.append(self.directory / 'SHA256SUMS')
         self.release['assets'] = [{'name': p.name, 'state': 'uploaded', 'size': p.stat().st_size, 'digest': 'sha256:' + a.sha(p)} for p in files]
         (self.directory / 'release.json').write_text(json.dumps(self.release))
         (self.directory / 'run.json').write_text(json.dumps(self.run))
 
-    def audit(self, allow_draft=True):
-        return a.audit(self.directory, allow_draft=allow_draft, repo_root=self.repo)
+    def audit(self, allow_draft=True, *, legacy_arm64=True):
+        return a.audit(self.directory, allow_draft=allow_draft, repo_root=self.repo, legacy_arm64=legacy_arm64)
+
+    def test_current_release_requires_intel_installer_and_its_own_proof(self):
+        with self.assertRaisesRegex(ValueError, 'release asset set'):
+            self.audit(legacy_arm64=False)
+        name = 'open-Goland-' + self.version + '-macos-x64.dmg'
+        self.names['macos-x64'] = name
+        (self.directory / name).write_bytes(b'intel-dmg-fixture')
+        self.mac_intel = copy.deepcopy(self.mac)
+        self.mac_intel['release.json'].update(self.common_release('macos-x64'))
+        for proof, macho, go in [(self.mac, 'arm64', 'arm64'), (self.mac_intel, 'x86_64', 'amd64')]:
+            plugin = 'Contents/plugins/opengoland'
+            paths = ['Contents/MacOS/idea', 'Contents/jbr/Contents/Home/bin/java', f'{plugin}/bin/opengoland-engine',
+                     f'{plugin}/tools/go/bin/go', f'{plugin}/tools/bin/gopls', f'{plugin}/tools/bin/dlv',
+                     f'{plugin}/tools/go/pkg/tool/darwin_{go}/test2json']
+            proof['release.json']['installedMachOArchitectures'] = {path: [macho] for path in paths}
+        self.refresh()
+        self.assertEqual(self.audit(legacy_arm64=False)['macos-x64']['tests']['tests'], 2)
+        self.mac_intel['release.json']['target'] = 'macos-arm64'
+        self.refresh()
+        with self.assertRaisesRegex(ValueError, 'target mismatch'):
+            self.audit(legacy_arm64=False)
+        self.mac_intel['release.json']['target'] = 'macos-x64'
+        self.mac_intel['release.json']['installedMachOArchitectures']['Contents/MacOS/idea'] = ['arm64']
+        self.refresh()
+        with self.assertRaisesRegex(ValueError, 'binary architecture mismatch'):
+            self.audit(legacy_arm64=False)
 
     def test_nested_ci_proofs_and_actual_five_bytes_pass_without_manual_gui_evidence(self):
         result = self.audit()

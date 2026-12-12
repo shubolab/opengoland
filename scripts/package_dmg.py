@@ -6,7 +6,6 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import platform
 import plistlib
 import re
 import shutil
@@ -16,6 +15,7 @@ import tempfile
 from build_inputs import snapshot, verify
 from installed_engine_smoke import engine_work, process_options, _stop_owned
 from go_release_checks import fingerprint, record_success, reuse_evidence, RACE_ARGS
+from macos_target import native_target
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -98,8 +98,7 @@ def smoke_properties(profile):
 
 
 def package(version, output, reuse_go=None):
-    if platform.system() != "Darwin" or platform.machine().lower() != "arm64":
-        raise ValueError("This installer must be built and checked on Apple silicon macOS")
+    target = native_target()
     if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?", version):
         raise ValueError("Use a concrete release version, such as 0.1.0-preview.1")
     output = output.resolve()
@@ -112,17 +111,17 @@ def package(version, output, reuse_go=None):
     frozen = snapshot()
     (proof / "source-inputs.json").write_text(json.dumps(frozen, indent=2) + "\n")
     env = os.environ.copy()
-    tools = ROOT / ".tools/release-tools/darwin-arm64"
+    tools = ROOT / ".tools/release-tools" / target.go_target
     run([ROOT / "scripts/bootstrap-platform.sh"], proof / "platform-bootstrap.log", env)
     run(["python3", "-m", "unittest", "discover", "-s", "scripts/tests", "-v"], proof / "python-controls.log", env)
     print("Preparing authenticated Go SDK and tools…", flush=True)
-    run(["python3", ROOT / "scripts/bundle-go-tools.py", "--target", "darwin-arm64", "--output", tools,
+    run(["python3", ROOT / "scripts/bundle-go-tools.py", "--target", target.go_target, "--output", tools,
          "--report", proof / "tool-preparation.json"], proof / "tool-preparation.log", env)
     prepared = json.loads((proof / "tool-preparation.json").read_text())
     builder = Path(prepared["builderGoExecutable"])
     env.update({"OPENGOLAND_RELEASE_VERSION": version, "OPENGOLAND_GO_BUILDER": str(builder),
                 "GOROOT": str(builder.parent.parent), "GOTOOLCHAIN": "local",
-                "GOENV": "off", "GOFLAGS": "", "GOOS": "darwin", "GOARCH": "arm64", "CGO_ENABLED": "1",
+                "GOENV": "off", "GOFLAGS": "", "GOOS": "darwin", "GOARCH": target.go_arch, "CGO_ENABLED": "1",
                 "PATH": str(builder.parent) + os.pathsep + env.get("PATH", ""),
                 "OPENGOLAND_GO_TEST": str(tools / "go/bin/go"),
                 "OPENGOLAND_GOPLS_TEST": str(tools / "bin/gopls")})
@@ -149,12 +148,13 @@ def package(version, output, reuse_go=None):
     app = ROOT / "build/product/open Goland.app"
     manifest_path = Path("Contents/Resources/openidea-product.json")
     manifest = json.loads((app / manifest_path).read_text())
-    if manifest["version"] != version or manifest["buildInputs"] != frozen:
-        raise ValueError("The compiled product does not match the release version/source snapshot")
+    if (manifest["version"] != version or manifest["buildInputs"] != frozen or manifest["target"] != target.release_name
+            or manifest["bundledTools"]["target"] != target.go_target):
+        raise ValueError("The compiled product does not match the release version/source snapshot/architecture")
     for record in manifest["archiveChecks"]["archives"]:
         if sha(app / "Contents" / record["path"]) != record["sha256"]:
             raise ValueError("Product archive changed after its native reader check")
-    image = output / f"open-Goland-{version}-macos-arm64.dmg"
+    image = output / f"open-Goland-{version}-{target.release_name}.dmg"
     if image.exists():
         raise ValueError("Choose a new release version or move the existing generated DMG first")
     print("Creating and mounting the DMG installer…", flush=True)
@@ -204,6 +204,13 @@ def package(version, output, reuse_go=None):
     if len(selected) != 1:
         raise ValueError("Installed Go engine plugin is ambiguous")
     plugin = selected[0]
+    jbr = installed / "Contents/jbr/Contents/Home/bin/java"
+    launcher = installed / "Contents/MacOS/idea"
+    engine_binary = plugin / "bin/opengoland-engine"
+    tool_binaries = [plugin / relative for relative in ("tools/go/bin/go", "tools/bin/gopls", "tools/bin/dlv",
+                                                      f"tools/go/pkg/tool/darwin_{target.go_arch}/test2json")]
+    architectures = {binary.relative_to(installed).as_posix(): target.check_binary(binary)
+                     for binary in [launcher, jbr, engine_binary, *tool_binaries]}
     smoke_env = {key: value for key, value in os.environ.items()
                  if key not in {"JAVA_HOME", "JDK_HOME", "IDEA_JDK", "IDEA_VM_OPTIONS", "IDEA_PROPERTIES", "GOFLAGS", "GOOS", "GOARCH", "CC", "CXX"}}
     smoke_env.update({"PATH": f"{plugin}/tools/go/bin:{plugin}/tools/bin:/usr/bin:/bin:/usr/sbin:/sbin",
@@ -221,26 +228,27 @@ def package(version, output, reuse_go=None):
     smoke_env[prefix + "_PROPERTIES"] = str(properties)
     smoke_env[prefix + "_VM_OPTIONS"] = str(installed / "Contents/bin/opengoland.vmoptions")
     print("Checking the installed launcher, bundled tools and real Go test…", flush=True)
-    run([installed / "Contents/MacOS/idea", "-version"], proof / "installed-native-version.log", smoke_env, timeout=120)
+    run([launcher, "-version"], proof / "installed-native-version.log", smoke_env, timeout=120)
     if manifest["platform"]["version"] not in (proof / "installed-native-version.log").read_text(errors="replace"):
         raise ValueError("Installed native launcher did not report the pinned platform version")
     for tool, command in [("go", [plugin / "tools/go/bin/go", "version"]),
                           ("gopls", [plugin / "tools/bin/gopls", "version"]),
                           ("dlv", [plugin / "tools/bin/dlv", "version"])]:
         run(command, proof / f"installed-{tool}-version.log", smoke_env, timeout=60)
-    engine = engine_work(plugin / "bin/opengoland-engine", plugin / "tools/go/bin/go", smoke_env,
+    engine = engine_work(engine_binary, plugin / "tools/go/bin/go", smoke_env,
                          proof / "工程 空格 😀", proof)
     verify(frozen)
-    report = {"schemaVersion": 1, "version": version, "target": "macos-arm64", "installer": image.name,
+    report = {"schemaVersion": 1, "version": version, "target": target.release_name, "installer": image.name,
               "installerSha256": sha(image), "installerBytes": image.stat().st_size,
               "sourceCommit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
               "sourceDirty": bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True).strip()),
               "sourceDigest": frozen["digest"], "productManifestSha256": sha(installed / manifest_path),
               "installedApplication": str(installed), "imageVerified": True, "mountedAndCopied": True,
               "signatureVerified": True, "signing": "ad-hoc; not notarized", "installedEngineSmoke": engine,
+              "installedMachOArchitectures": architectures,
               "goChecks": go_checks,
               "scope": "Actual DMG mount/install copy, signatures, native launcher version, bundled SDK/tools and one uncached pure-Go test. Interactive GUI and clean-OS debugging require separate evidence.",
-              "limitations": ["Apple silicon macOS build only; preview is not notarized.",
+              "limitations": ["This preview is not notarized.",
                               "macOS debugging currently needs Apple's Command Line Tools debugserver.",
                               "Complete GoLand feature parity remains open."]}
     (proof / "release.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")

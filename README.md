@@ -52,14 +52,16 @@ Published installer versions are listed below.
 
 ## Download
 
-Download executable installers from [GitHub Releases](https://github.com/shubolab/opengoland/releases):
-`.dmg` for Apple silicon macOS and `.exe` for Windows x64. The distribution
+Choose the installer for your system and processor. Use `macos-arm64.dmg` on an
+Apple silicon Mac, `macos-x64.dmg` on an Intel Mac where available, or
+`windows-x64-setup.exe` on Windows x64. [GitHub Releases](https://github.com/shubolab/opengoland/releases)
+lists the assets for each version. The distribution
 includes its JVM, Go SDK, gopls and Delve. No IDE account, payment or subscription
 is required. Git/GitHub/private-repository authentication remains available.
 See [installation and platform requirements](docs/installation.md).
 
-[Download preview 0.1.0-preview.20261114.3](https://github.com/shubolab/opengoland/releases/tag/v0.1.0-preview.20261114.3).
-The release provides both installers,
+[Preview 0.1.0-preview.20261114.3](https://github.com/shubolab/opengoland/releases/tag/v0.1.0-preview.20261114.3)
+ships the Apple silicon and Windows installers listed below,
 [SHA256SUMS](https://github.com/shubolab/opengoland/releases/download/v0.1.0-preview.20261114.3/SHA256SUMS)
 and separate platform build and installation records.
 
@@ -95,12 +97,12 @@ not fixed, and no workaround has been verified. See the
 New deep subtrees under a stable root, interactive Windows workflows, macOS
 Developer Mode debugging and full GoLand parity still require separate acceptance.
 
-The local C11 candidate from `7b98f16` passed 1,029 regression tests and desktop
+The November C11 candidate from `7b98f16` passed 1,029 regression tests and desktop
 observations showed diagnostics updating and clearing after the missing dependency
 was created atomically. Incremental creation and new deep packages still showed
-stale import error markers until a later source edit. A Windows test identity-sampling fix is now in cross-platform CI.
-Complete native acceptance and new installers are still pending; see the
-[current progress snapshot](docs/snapshot/2026-11-14-two-hour-resume/README.zh-CN.md).
+stale import error markers until a later source edit. See the
+[November progress snapshot](docs/snapshot/2026-11-14-two-hour-resume/README.zh-CN.md)
+for the Windows test fix and the remaining native acceptance work at that point.
 The public 14.3 download retains the known issue above.
 
 The subsequent [C10 desktop check](docs/reference/initial-absent-dependency-20261114-candidate10.zh-CN.md)
@@ -162,7 +164,8 @@ engineering and language-tool services in this architecture.
 
 ## Build and launch
 
-Prerequisites for the macOS package: Apple silicon macOS, Python 3.10 or later,
+Prerequisites for the macOS package: an Intel or Apple silicon Mac, a native
+shell for that processor, Python 3.10 or later,
 and network access on the first build. The packaging script downloads and
 authenticates its Go builder and tools. The project pins Gradle,
 LSP4IJ, and the official open-source IntelliJ IDEA 2026.1.4 distribution. The
@@ -177,7 +180,8 @@ engine and tools:
 ./scripts/launch-product.sh "$PWD/fixtures/go-workspace"
 ```
 
-To produce a mounted and installed-copy checked macOS installer:
+The build selects the host architecture for the platform, JVM and Go tools.
+To produce a mounted and installed-copy checked native macOS installer:
 
 ```sh
 ./scripts/package-dmg.sh --version 0.1.0-preview.1 --output build/release

@@ -7,9 +7,10 @@ cd "$project_root"
 ./scripts/bootstrap-platform.sh
 platform_path="$project_root/.tools/platform/idea-2026.1.4/IntelliJ IDEA.app"
 export JAVA_HOME="$platform_path/Contents/jbr/Contents/Home"
-tools_directory="$project_root/.tools/release-tools/darwin-arm64"
-tools_report="$project_root/.tools/package-tools-darwin-arm64.json"
-python3 scripts/bundle-go-tools.py --target darwin-arm64 --output "$tools_directory" --report "$tools_report"
+go_target="$(python3 scripts/macos_target.py --go-target)"
+tools_directory="$project_root/.tools/release-tools/$go_target"
+tools_report="$project_root/.tools/package-tools-$go_target.json"
+python3 scripts/bundle-go-tools.py --target "$go_target" --output "$tools_directory" --report "$tools_report"
 pinned_builder="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["builderGoExecutable"])' "$tools_report")"
 if [[ -n "${OPENGOLAND_GO_BUILDER:-}" && "$OPENGOLAND_GO_BUILDER" != "$pinned_builder" ]]; then
     echo "The product must use the authenticated Go builder from product/go-tools.lock.json." >&2
@@ -18,6 +19,7 @@ fi
 export OPENGOLAND_GO_BUILDER="$pinned_builder"
 export GOROOT="$(dirname "$(dirname "$pinned_builder")")"
 export GOTOOLCHAIN=local
+export GOOS=darwin GOARCH="${go_target#darwin-}"
 export PATH="$(dirname "$pinned_builder"):$PATH"
 export OPENGOLAND_GO_TEST="${OPENGOLAND_GO_TEST:-$tools_directory/go/bin/go}"
 export OPENGOLAND_GOPLS_TEST="${OPENGOLAND_GOPLS_TEST:-$tools_directory/bin/gopls}"

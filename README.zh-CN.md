@@ -30,7 +30,9 @@
 
 ## 下载与安装
 
-当前公开版本是 [0.1.0-preview.20261114.3](https://github.com/shubolab/opengoland/releases/tag/v0.1.0-preview.20261114.3)。请下载安装程序，GitHub 自动生成的 Source code 压缩包不能直接安装。
+请从 [GitHub Releases](https://github.com/shubolab/opengoland/releases) 按系统和处理器选择安装包。Apple silicon Mac 选 `macos-arm64.dmg`，Intel Mac 选 `macos-x64.dmg`，Windows x64 选 `windows-x64-setup.exe`。各版本提供的架构以资产列表为准。GitHub 自动生成的 Source code 压缩包不能直接安装。
+
+下表列出预览版 [0.1.0-preview.20261114.3](https://github.com/shubolab/opengoland/releases/tag/v0.1.0-preview.20261114.3) 提供的两个安装包。
 
 | 系统 | 直接下载 | 安装方法 |
 | --- | --- | --- |
@@ -39,7 +41,7 @@
 
 安装包自带 JVM（运行 IDE 所需的 Java 环境）、**Go 1.26.10、gopls 0.24.0，以及基于 Delve 1.27.2 的补丁构建**。基本的 Go 编辑、构建与测试无需另装 Java、Go 或语言服务工具；也可以选择自己安装的 Go SDK。
 
-每个发布版本提供 `.exe`、`.dmg`、[SHA256SUMS 校验文件](https://github.com/shubolab/opengoland/releases/download/v0.1.0-preview.20261114.3/SHA256SUMS)，以及 macOS、Windows 两份构建与安装验证记录。已公开版本的安装包不会原地替换，后续修改使用新版本号。
+每个发布版本提供 `.exe`、`.dmg`、`SHA256SUMS` 和各安装包的构建与安装验证记录。已公开版本的安装包不会原地替换，后续修改使用新版本号。[.14.3 校验文件](https://github.com/shubolab/opengoland/releases/download/v0.1.0-preview.20261114.3/SHA256SUMS)
 
 本版修复了这样一种情况：IDE 已经在监视某个本地 `replace` 依赖，你把整个依赖目录移走，再在原路径创建一个新目录。现在编辑器会先报依赖缺失，再根据新目录里的代码更新错误；只恢复外部依赖的代码后，错误也会自动消失。整个过程无需修改调用方、手动刷新或重启 Go 语言服务。本机 macOS 实际操作还通过了无缓存原生测试和含中文、emoji 输出的程序运行，见[目录恢复记录](docs/reference/external-root-recovery-20261114.zh-CN.md)。
 
@@ -49,13 +51,13 @@
 
 **已知问题：**首次打开项目时，如果本地 `replace` 依赖还不存在，后来创建完整依赖后，编辑器仍可能保留旧的导入错误，即使实际 Go 命令已经成功。这个场景的自动恢复尚未修好，目前也没有验证过有效的绕行办法，见[首次缺失依赖记录](docs/reference/initial-absent-dependency-20261114.zh-CN.md)。稳定目录下新建深层子树、Windows 交互式终端/插件/中文界面，以及 macOS Developer Mode 调试闭环仍需原生验收；完整 GoLand 对齐仍在进行。
 
-主分支的修复仍在验收：本机C11候选（源码 `7b98f16`）通过1029项回归，一次补齐完整依赖时观察到自动更新诊断和清错；分步创建或在已有依赖下新建深层包时，仍出现首次更新不及时的反例。Windows测试的目录身份采样另有兼容修正，新双平台构建正在验证；完整原生复验及新安装包发布尚未完成，见[本轮进度与续接快照](docs/snapshot/2026-11-14-two-hour-resume/README.zh-CN.md)。上述公开版的已知问题仍适用于14.3下载包。
+11 月的本机 C11 候选（源码 `7b98f16`）通过 1029 项回归。一次补齐完整依赖时观察到自动更新诊断和清错，分步创建或在已有依赖下新建深层包时仍出现首次更新不及时的反例。当时 Windows 测试的目录身份采样兼容修正和待完成的原生验收见[进度快照](docs/snapshot/2026-11-14-two-hour-resume/README.zh-CN.md)。上述已知问题仍适用于 .14.3 下载包。
 
 后续[C10独立客户端对照](docs/reference/initial-absent-dependency-20261114-candidate10.zh-CN.md)发现：首次补齐目录仍保留旧错误，随后修改外部源码才自动清错。这个本机14.4候选尚未通过验收，也没有发布；修复仍在继续。
 
 IDE 本身无需账号，没有计费、订阅或付费功能门槛。Git、GitHub、私有仓库和项目依赖所需的认证仍然保留，使用这些服务时需要它们各自的凭据。
 
-当前 Windows 安装器未使用发行者证书签名；macOS 应用采用临时签名，尚未公证。系统可能要求你确认是否打开。具体要求见[安装说明](docs/installation.md)。当前发布的安装器覆盖 Windows x64 和 macOS arm64；没有在这里承诺 Linux 或 Intel Mac 安装包。
+当前 Windows 安装器未使用发行者证书签名，macOS 应用采用临时签名，尚未公证。系统可能要求你确认是否打开。具体要求见[安装说明](docs/installation.md)。
 
 ## 第一次使用
 
@@ -186,7 +188,7 @@ Go Test 配置支持普通测试、benchmark 和 fuzz。测试树可展示进度
 
 日常使用可直接下载安装包。下面是参与开发或自行构建时的入口。
 
-macOS 独立应用打包目前要求 Apple silicon macOS、Python 3.10 或更新版本，以及首次构建时的网络访问。脚本会取得并验证固定版本的开源平台、JVM、Go 构建器和工具；不会修改全局安装的 IDE。
+macOS 独立应用可以在 Intel 或 Apple silicon Mac 上打包。请使用与处理器架构一致的原生终端、Python 3.10 或更新版本，以及首次构建时的网络访问。脚本会按本机架构取得并验证固定版本的开源平台、JVM、Go 构建器和工具，不会修改全局安装的 IDE。
 
 ```sh
 # 构建独立应用
@@ -196,7 +198,7 @@ macOS 独立应用打包目前要求 Apple silicon macOS、Python 3.10 或更新
 ./scripts/launch-product.sh "$PWD/fixtures/go-workspace"
 ```
 
-生成经过镜像校验、挂载和安装副本检查的 macOS DMG：
+生成经过镜像校验、挂载和安装副本检查的本机架构 macOS DMG：
 
 ```sh
 # 请使用新的、尚未发布的版本号

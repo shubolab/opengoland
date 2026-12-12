@@ -1,12 +1,16 @@
 # 安装 open Goland
 
-在 [GitHub Releases](https://github.com/shubolab/opengoland/releases) 下载对应系统的安装包。
-源码压缩包不是安装程序。
+在 [GitHub Releases](https://github.com/shubolab/opengoland/releases) 下载对应系统和处理器的安装包。每个版本提供的架构以资产列表为准。源码压缩包不是安装程序。
 
 | 系统 | 安装包 | 安装方式 |
 | --- | --- | --- |
 | macOS，Apple silicon | `open-Goland-版本-macos-arm64.dmg` | 打开镜像，将 `open Goland.app` 拖到 Applications，然后打开应用 |
+| macOS，Intel | `open-Goland-版本-macos-x64.dmg` | 打开镜像，将 `open Goland.app` 拖到 Applications，然后打开应用 |
 | Windows x64 | `open-Goland-版本-windows-x64-setup.exe` | 运行安装程序，完成向导，从开始菜单启动 |
+
+在 macOS 菜单 ** > 关于本机** 查看处理器。显示 Apple 芯片时选 arm64，显示 Intel 处理器时选 x64（Go 工具称 `darwin/amd64`）。
+
+安装前可比对同一版本 `SHA256SUMS` 里对应文件的摘要。macOS 用 `shasum -a 256`，Windows PowerShell 用 `Get-FileHash -Algorithm SHA256`，命令后跟下载的文件路径。
 
 当前安装包包含 JVM、Go 1.26.10 SDK、gopls 0.24.0，以及基于 Delve 1.27.2 的补丁构建。
 基本 Go 编辑、构建和测试无需另装 Java、Go 或语言服务工具。
@@ -25,6 +29,8 @@ IDE 本身不要求账号，没有计费、订阅、试用倒计时或付费功�
 [验收矩阵](reference/acceptance-matrix.json)。macOS 包采用临时签名，尚未公证；
 Windows 安装器尚未使用发行者证书签名。安装时系统可能要求对该应用进行确认。
 
+如果 macOS 因应用尚未公证而阻止首次启动，请先确认安装包来自本仓库的 Release 且 SHA-256 一致。尝试打开应用后，前往 **系统设置 > 隐私与安全性**，如果出现 **仍要打开**，可为该应用单独确认。[Apple 的安装说明](https://support.apple.com/zh-cn/102445)
+
 macOS 调试当前使用 Apple 的 `debugserver`，需要安装 Command Line Tools 或 Xcode。
 纯 Go 构建、测试和语言服务使用内置 Go SDK。包含 cgo 或外部依赖的项目，仍需其自身的
 C 工具链、依赖源及访问凭据。
@@ -37,7 +43,7 @@ C 工具链、依赖源及访问凭据。
 [调试器验证记录](verification/debug-session-controls.md)；完整功能对齐仍未完成。
 
 每个版本同时发布 `.exe`、`.dmg`、`SHA256SUMS` 和构建验证记录。
-自动发布流程要求 Windows 与 macOS 两端构建及安装检查成功。
+自动发布流程要求 Windows x64、macOS arm64 和 macOS x64 的构建及安装检查成功。
 安装包、校验值和验证记录上传完整后，Release 才会公开；已公开版本的安装包不覆盖更新，
 后续修改使用新版本号。
 

@@ -19,6 +19,7 @@ import zipfile
 from build_inputs import verify as verify_build_inputs
 from product_metadata import filter_plugin_classpath
 from local_ide_metadata import filter_local_ide_metadata
+from macos_target import native_target, sdk_pin
 from platform_layout import detect_platform_layout
 from product_archives import rewritten_zip_comment, verify_product_archives
 
@@ -521,6 +522,7 @@ def specialize_local_ide(contents: Path, sdk_contents: Path, product_policy: dic
 
 
 def assemble(sdk: Path, plugins: Path, output: Path, version: str | None = None):
+    target = native_target()
     sdk = sdk.expanduser().resolve()
     plugins = plugins.expanduser().resolve()
     output = output.expanduser().resolve()
@@ -528,8 +530,9 @@ def assemble(sdk: Path, plugins: Path, output: Path, version: str | None = None)
     if not marker.is_file():
         raise ValueError("Use scripts/bootstrap-platform.sh: packaging requires a verified OSS platform marker")
     pin = json.loads(marker.read_text())
-    if pin != json.loads((ROOT / "product/platform.lock.json").read_text()):
+    if pin != sdk_pin(target):
         raise ValueError("The SDK marker does not match this project's pinned open-source platform")
+    target.check_platform(sdk, pin["version"])
     if (ROOT / "build").resolve() not in output.parents:
         raise ValueError("Generated products must be placed underneath this project's build directory")
     executable = output / "Contents/MacOS/idea"
@@ -660,7 +663,7 @@ def assemble(sdk: Path, plugins: Path, output: Path, version: str | None = None)
 
         tools_report_path = temporary / "bundled-tools-report.json"
         subprocess.run([
-            sys.executable, str(ROOT / "scripts/bundle-go-tools.py"), "--target", "darwin-arm64",
+            sys.executable, str(ROOT / "scripts/bundle-go-tools.py"), "--target", target.go_target,
             "--output", str(contents / "plugins" / selected["dev.openidea.go"].name / "tools"),
             "--report", str(tools_report_path),
         ], check=True, stdout=subprocess.DEVNULL)
@@ -670,8 +673,11 @@ def assemble(sdk: Path, plugins: Path, output: Path, version: str | None = None)
             tools_report["builderGoExecutable"], "version", "-m", str(contents / engine_relative),
         ], text=True)
         expected_builder = json.loads((ROOT / "product/go-tools.lock.json").read_text())["builderVersion"]
-        if not engine_info.splitlines()[0].endswith(expected_builder):
+        engine_details = engine_info.splitlines()
+        if not engine_details[0].endswith(expected_builder):
             raise ValueError("The engine must be compiled with the authenticated Go builder: " + expected_builder)
+        if "\tbuild\tGOOS=darwin" not in engine_details or f"\tbuild\tGOARCH={target.go_arch}" not in engine_details:
+            raise ValueError("The prepared Go engine has the wrong build target; expected " + target.go_target)
         engine_info = engine_relative + engine_info[engine_info.index(":"):]
 
         lsp4ij = selected["com.redhat.devtools.lsp4ij"]
@@ -696,7 +702,7 @@ def assemble(sdk: Path, plugins: Path, output: Path, version: str | None = None)
             for artifact in sorted(path for path in copied.rglob("*") if path.is_file()):
                 artifacts[artifact.relative_to(contents).as_posix()] = hashlib.sha256(artifact.read_bytes()).hexdigest()
         manifest = {
-            "name": "open Goland", "version": version, "platform": pin,
+            "name": "open Goland", "version": version, "platform": pin, "target": target.release_name,
             "plugins": sorted(selected), "brandingResources": branding,
             "pluginLoading": {"property": "plugin.path", "directories": [f"Contents/plugins/{directory.name}" for directory in selected.values()]},
             "buildInputs": build_inputs,

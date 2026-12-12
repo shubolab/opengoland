@@ -120,7 +120,24 @@ def check_windows_native(proof, smoke):
         require(not proof.bytes('go-vet.log'), 'Windows Go vet log is not empty')
 
 
-def audit(directory, allow_draft=False, repo_root=None):
+def check_mac_architectures(record, target):
+    macho_arch, go_arch = {'macos-arm64': ('arm64', 'arm64'), 'macos-x64': ('x86_64', 'amd64')}[target]
+    architectures = record['installedMachOArchitectures']
+    engines = [PurePosixPath(name) for name in architectures
+               if re.fullmatch(r'Contents/plugins/[^/]+/bin/opengoland-engine', name)]
+    require(len(engines) == 1, 'Missing or ambiguous installed Go engine architecture')
+    plugin = engines[0].parent.parent
+    expected_paths = {'Contents/MacOS/idea', 'Contents/jbr/Contents/Home/bin/java'}
+    expected_paths.update((plugin / name).as_posix() for name in (
+        'bin/opengoland-engine', 'tools/go/bin/go', 'tools/bin/gopls',
+        'tools/bin/dlv', f'tools/go/pkg/tool/darwin_{go_arch}/test2json'))
+    require(set(architectures) == expected_paths, 'Incomplete installed macOS architecture evidence')
+    require(all(isinstance(values, list) and macho_arch in values for values in architectures.values()),
+            'Installed macOS binary architecture mismatch')
+    return architectures
+
+
+def audit(directory, allow_draft=False, repo_root=None, *, legacy_arm64=False):
     directory = Path(directory).resolve()
     repo_root = Path(repo_root).resolve() if repo_root is not None else ROOT
     release = json.loads((directory / 'release.json').read_text())
@@ -138,9 +155,19 @@ def audit(directory, allow_draft=False, repo_root=None):
     local_tag = subprocess.check_output(['git', 'rev-parse', release['tag_name'] + '^{commit}'], cwd=repo_root).decode().strip()
     require(local_tag == source, 'Tag source mismatch')
     assets = {x['name']: x for x in release['assets']}
-    expected = {'SHA256SUMS', 'windows-provenance.tar.gz', 'macos-provenance.tar.gz',
-                f'open-Goland-{version}-windows-x64-setup.exe', f'open-Goland-{version}-macos-arm64.dmg'}
-    require(set(assets) == expected and len(release['assets']) == 5, 'Expected exactly five assets')
+    platforms = {
+        'windows': ('windows-x64', f'open-Goland-{version}-windows-x64-setup.exe',
+                    'windows-provenance.tar.gz', 'windows-provenance'),
+        'macos': ('macos-arm64', f'open-Goland-{version}-macos-arm64.dmg',
+                  'macos-provenance.tar.gz', 'mac-provenance'),
+    }
+    if not legacy_arm64:
+        platforms['macos-x64'] = ('macos-x64', f'open-Goland-{version}-macos-x64.dmg',
+                                  'macos-x64-provenance.tar.gz', 'mac-provenance')
+    expected = {'SHA256SUMS'}
+    for _, installer, archive, _ in platforms.values():
+        expected.update((installer, archive))
+    require(set(assets) == expected and len(release['assets']) == len(expected), 'Incomplete or unexpected release asset set')
     for name, a in assets.items():
         require(a['state'] == 'uploaded' and a['size'] > 0 and re.fullmatch(r'sha256:[0-9a-f]{64}', a['digest']), 'Incomplete asset')
         p = directory / name
@@ -160,12 +187,13 @@ def audit(directory, allow_draft=False, repo_root=None):
     proofs = {}
     captures = {}; test_ids = {}
     try:
-        proofs['windows'] = Proof(directory / 'windows-provenance.tar.gz', 'windows-provenance')
-        proofs['macos'] = Proof(directory / 'macos-provenance.tar.gz', 'mac-provenance')
-        for platform, p in proofs.items():
+        for platform, (target, installer, archive, prefix) in platforms.items():
+            p = Proof(directory / archive, prefix)
+            proofs[platform] = p
             r = p.json('release.json')
             require(r['sourceCommit'] == source and r['version'] == version, 'Producer source/version mismatch')
-            require(assets[r['installer']]['size'] == r['installerBytes'] and assets[r['installer']]['digest'] == 'sha256:' + r['installerSha256'], 'Installer/provenance/API mismatch')
+            require(r['target'] == target and r['installer'] == installer, 'Installer/provenance target mismatch')
+            require(assets[installer]['size'] == r['installerBytes'] and assets[installer]['digest'] == 'sha256:' + r['installerSha256'], 'Installer/provenance/API mismatch')
             stats, test_ids[platform] = p.tests(); race = p.race()
             if platform == 'windows':
                 zero_exit(r['installExitCode'], 'Windows installation failed')
@@ -197,13 +225,16 @@ def audit(directory, allow_draft=False, repo_root=None):
                 require('2026.1' in native_version, 'Mac native platform version evidence missing')
                 clean_native_text(native_version, 'Mac native version logged ERROR/SEVERE')
                 native = {k:r[k] for k in ['sourceDirty','sourceDigest','imageVerified','mountedAndCopied','signatureVerified','signing']}; native['scope'] = scope
+                if not legacy_arm64:
+                    native['installedMachOArchitectures'] = check_mac_architectures(r, target)
             zero_exit(engine['exitCode'], 'Installed engine smoke failed')
             require(engine['cached'] is False and engine['testCount'] == 1 and engine['test'] == 'TestBundledInstalledRuntime', 'Uncached engine smoke failed')
             source_capture(captures[platform]); git_capture(repo_root, source, captures[platform])
             result[platform] = {'tests': stats, 'goRace': race, 'native': native}
-        require(captures['windows'] == captures['macos'], 'Platform source sets differ')
-        require(test_ids['windows'] == test_ids['macos'], 'Platform testcase sets differ')
-        require(result['windows']['goRace']['packages'] == result['macos']['goRace']['packages'], 'Go package sets/results differ')
+        for platform in platforms.keys() - {'windows'}:
+            require(captures['windows'] == captures[platform], 'Platform source sets differ')
+            require(test_ids['windows'] == test_ids[platform], 'Platform testcase sets differ')
+            require(result['windows']['goRace']['packages'] == result[platform]['goRace']['packages'], 'Go package sets/results differ')
         result['sourceInputs'] = len(captures['macos']['files']); result['sourceDigest'] = captures['macos']['digest']
     finally:
         for p in proofs.values(): p.tar.close()
@@ -215,9 +246,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('directory', type=Path)
     parser.add_argument('--allow-draft', action='store_true', help='Require a private unpublished draft; never publishes')
+    parser.add_argument('--legacy-arm64', action='store_true', help='Audit a historical five-asset cohort with an Apple silicon DMG')
     parser.add_argument('--repo-root', type=Path)
     args = parser.parse_args()
-    print(json.dumps(audit(args.directory, args.allow_draft, args.repo_root), ensure_ascii=False, indent=2))
+    print(json.dumps(audit(args.directory, args.allow_draft, args.repo_root, legacy_arm64=args.legacy_arm64), ensure_ascii=False, indent=2))
 
 
 if __name__ == '__main__': main()

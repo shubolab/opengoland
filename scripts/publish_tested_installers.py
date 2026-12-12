@@ -291,7 +291,7 @@ def independent_ci_audit(receipt, release, receipt_path, repo_root):
         path = Path(receipt['assetDirectory']) / name
         require(path.is_file() and not path.is_symlink() and path.stat().st_size == expected['bytes'] and sha(path) == expected['sha256'], 'Prepared asset bytes changed before final audit')
         link_or_copy(path, directory / name)
-    result = audit(directory, allow_draft=True, repo_root=repo_root)
+    result = audit(directory, allow_draft=True, repo_root=repo_root, legacy_arm64=True)
     shutil.copyfile(directory / 'independent-draft-audit.json', work / 'independent-draft-audit.json')
     for name, value in [('independent-release-api.json', live_release), ('independent-run-api.json', run), ('independent-jobs-api.json', jobs), ('independent-artifacts-api.json', artifacts)]:
         (work / name).write_text(json.dumps(value, indent=2) + '\n')

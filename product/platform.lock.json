@@ -10,5 +10,12 @@
     "url": "https://github.com/JetBrains/intellij-community/releases/download/idea/2026.1.4/idea-2026.1.4-aarch64.dmg",
     "size": 792341526,
     "sha256": "0630e888527119cacdd6abc242e9ea3a0ce802951b46b23d8bcbd6caf0838db2"
+  },
+  "macOS-x86_64": {
+    "assetId": 464253505,
+    "name": "idea-2026.1.4.dmg",
+    "url": "https://github.com/JetBrains/intellij-community/releases/download/idea/2026.1.4/idea-2026.1.4.dmg",
+    "size": 802515180,
+    "sha256": "a505ea19627abdd56e083825d5c5ca8f8478d8743e42f49cb9ea8d8ea728a421"
   }
 }

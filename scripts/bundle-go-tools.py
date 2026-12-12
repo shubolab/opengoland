@@ -140,7 +140,7 @@ def download(artifact, cache, offline):
                         raise ValueError('SDK chunk exceeded its pinned size/time bound')
                     output.write(chunk)
             if stage.stat().st_size != size:
-                raise ValueError('Incomplete SDK byte range')
+                raise OSError('Incomplete SDK byte range')
             stage.replace(part)
             return part
         finally:
@@ -569,7 +569,7 @@ def bundle(args):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--target', required=True, choices=['darwin-arm64', 'windows-amd64'])
+    parser.add_argument('--target', required=True, choices=json.loads(LOCK.read_text(encoding='utf-8'))['sdk'])
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--cache', type=Path, default=ROOT / '.tools/go-tools-cache')
     parser.add_argument('--offline', action='store_true')
