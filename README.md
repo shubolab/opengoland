@@ -53,15 +53,28 @@ Published installer versions are listed below.
 ## Download
 
 Choose the installer for your system and processor. Use `macos-arm64.dmg` on an
-Apple silicon Mac, `macos-x64.dmg` on an Intel Mac where available, or
+Apple silicon Mac, `macos-x64.dmg` on an Intel Mac, or
 `windows-x64-setup.exe` on Windows x64. [GitHub Releases](https://github.com/shubolab/opengoland/releases)
 lists the assets for each version. The distribution
 includes its JVM, Go SDK, gopls and Delve. No IDE account, payment or subscription
 is required. Git/GitHub/private-repository authentication remains available.
 See [installation and platform requirements](docs/installation.md).
 
+[Preview 0.1.0-preview.20261212.1](https://github.com/shubolab/opengoland/releases/tag/v0.1.0-preview.20261212.1)
+adds a native Intel Mac installer (`darwin/amd64`). See the
+[release checksums](https://github.com/shubolab/opengoland/releases/download/v0.1.0-preview.20261212.1/SHA256SUMS)
+and [Intel Mac verification](docs/reference/native-macos-x64-20261212.zh-CN.md).
+
+| Platform | Direct installer download |
+| --- | --- |
+| Windows x64 | [Download EXE](https://github.com/shubolab/opengoland/releases/download/v0.1.0-preview.20261212.1/open-Goland-0.1.0-preview.20261212.1-windows-x64-setup.exe) |
+| macOS Apple silicon | [Download arm64 DMG](https://github.com/shubolab/opengoland/releases/download/v0.1.0-preview.20261212.1/open-Goland-0.1.0-preview.20261212.1-macos-arm64.dmg) |
+| macOS Intel | [Download x64 DMG](https://github.com/shubolab/opengoland/releases/download/v0.1.0-preview.20261212.1/open-Goland-0.1.0-preview.20261212.1-macos-x64.dmg) |
+
+### November preview verification
+
 [Preview 0.1.0-preview.20261114.3](https://github.com/shubolab/opengoland/releases/tag/v0.1.0-preview.20261114.3)
-ships the Apple silicon and Windows installers listed below,
+shipped Apple silicon and Windows installers,
 [SHA256SUMS](https://github.com/shubolab/opengoland/releases/download/v0.1.0-preview.20261114.3/SHA256SUMS)
 and separate platform build and installation records.
 
@@ -108,11 +121,6 @@ The public 14.3 download retains the known issue above.
 The subsequent [C10 desktop check](docs/reference/initial-absent-dependency-20261114-candidate10.zh-CN.md)
 still failed the initial directory-creation stage; a later external source edit
 cleared diagnostics. This local 14.4 candidate remains unaccepted and unpublished.
-
-| Platform | Direct installer download |
-| --- | --- |
-| Windows x64 | [Download EXE](https://github.com/shubolab/opengoland/releases/download/v0.1.0-preview.20261114.3/open-Goland-0.1.0-preview.20261114.3-windows-x64-setup.exe) |
-| macOS Apple silicon | [Download DMG](https://github.com/shubolab/opengoland/releases/download/v0.1.0-preview.20261114.3/open-Goland-0.1.0-preview.20261114.3-macos-arm64.dmg) |
 
 **Development is active. This repository is not yet a complete GoLand replacement.**
 The full target includes the native workbench and editor, Go project/SDK/module

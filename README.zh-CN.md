@@ -32,18 +32,21 @@
 
 请从 [GitHub Releases](https://github.com/shubolab/opengoland/releases) 按系统和处理器选择安装包。Apple silicon Mac 选 `macos-arm64.dmg`，Intel Mac 选 `macos-x64.dmg`，Windows x64 选 `windows-x64-setup.exe`。各版本提供的架构以资产列表为准。GitHub 自动生成的 Source code 压缩包不能直接安装。
 
-下表列出预览版 [0.1.0-preview.20261114.3](https://github.com/shubolab/opengoland/releases/tag/v0.1.0-preview.20261114.3) 提供的两个安装包。
+预览版 [0.1.0-preview.20261212.1](https://github.com/shubolab/opengoland/releases/tag/v0.1.0-preview.20261212.1) 新增 Intel Mac 原生安装包（`darwin/amd64`）。下载后可核对 [SHA256SUMS](https://github.com/shubolab/opengoland/releases/download/v0.1.0-preview.20261212.1/SHA256SUMS)，具体测试见 [Intel Mac 验证记录](docs/reference/native-macos-x64-20261212.zh-CN.md)。
 
 | 系统 | 直接下载 | 安装方法 |
 | --- | --- | --- |
-| Windows x64 | [下载 EXE 安装器](https://github.com/shubolab/opengoland/releases/download/v0.1.0-preview.20261114.3/open-Goland-0.1.0-preview.20261114.3-windows-x64-setup.exe) | 运行安装向导，从开始菜单启动 |
-| macOS，Apple silicon（M 系列芯片） | [下载 DMG 镜像](https://github.com/shubolab/opengoland/releases/download/v0.1.0-preview.20261114.3/open-Goland-0.1.0-preview.20261114.3-macos-arm64.dmg) | 打开镜像，将 `open Goland.app` 拖到 Applications，再打开应用 |
+| Windows x64 | [下载 EXE 安装器](https://github.com/shubolab/opengoland/releases/download/v0.1.0-preview.20261212.1/open-Goland-0.1.0-preview.20261212.1-windows-x64-setup.exe) | 运行安装向导，从开始菜单启动 |
+| macOS，Apple silicon（M 系列芯片） | [下载 arm64 DMG](https://github.com/shubolab/opengoland/releases/download/v0.1.0-preview.20261212.1/open-Goland-0.1.0-preview.20261212.1-macos-arm64.dmg) | 打开镜像，将 `open Goland.app` 拖到「应用程序」，再打开应用 |
+| macOS，Intel | [下载 x64 DMG](https://github.com/shubolab/opengoland/releases/download/v0.1.0-preview.20261212.1/open-Goland-0.1.0-preview.20261212.1-macos-x64.dmg) | 打开镜像，将 `open Goland.app` 拖到「应用程序」，再打开应用 |
 
 安装包自带 JVM（运行 IDE 所需的 Java 环境）、**Go 1.26.10、gopls 0.24.0，以及基于 Delve 1.27.2 的补丁构建**。基本的 Go 编辑、构建与测试无需另装 Java、Go 或语言服务工具；也可以选择自己安装的 Go SDK。
 
-每个发布版本提供 `.exe`、`.dmg`、`SHA256SUMS` 和各安装包的构建与安装验证记录。已公开版本的安装包不会原地替换，后续修改使用新版本号。[.14.3 校验文件](https://github.com/shubolab/opengoland/releases/download/v0.1.0-preview.20261114.3/SHA256SUMS)
+每个发布版本提供 `.exe`、`.dmg`、`SHA256SUMS` 和各安装包的构建与安装验证记录。已公开版本的安装包不会原地替换，后续修改使用新版本号。
 
-本版修复了这样一种情况：IDE 已经在监视某个本地 `replace` 依赖，你把整个依赖目录移走，再在原路径创建一个新目录。现在编辑器会先报依赖缺失，再根据新目录里的代码更新错误；只恢复外部依赖的代码后，错误也会自动消失。整个过程无需修改调用方、手动刷新或重启 Go 语言服务。本机 macOS 实际操作还通过了无缓存原生测试和含中文、emoji 输出的程序运行，见[目录恢复记录](docs/reference/external-root-recovery-20261114.zh-CN.md)。
+### 11 月预览版验证
+
+[0.1.0-preview.20261114.3](https://github.com/shubolab/opengoland/releases/tag/v0.1.0-preview.20261114.3) 修复了已经在监视的本地 `replace` 依赖目录被移走、随后在原路径重新创建时的编辑器错误更新。只恢复外部依赖的代码后，错误也会自动消失，且无需修改调用方、手动刷新或重启 Go 语言服务。本机 macOS 实际操作还通过了无缓存原生测试和含中文、emoji 输出的程序运行，见[目录恢复记录](docs/reference/external-root-recovery-20261114.zh-CN.md)。
 
 此前 `.14.2` 的透明底 Go 小地鼠（Gopher）、红绿测试角标、模块/工作区标记和功能侧栏继续保留；已有本地依赖文件变化刷新、零参数提示、Windows 安装后启动初始化，以及工程信息查询结束或取消时只回收本次启动的工具进程，也继续包含。此前 `.14.1` Windows 候选失败未发布，[原始失败记录](docs/verification/windows-build-context-process-20261114/REPORT.zh-CN.md)继续保留。已有 HTTP、插件与中文界面、终端/SDK 功能同样保留。
 
