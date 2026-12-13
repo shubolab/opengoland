@@ -66,6 +66,26 @@
   超过用例内部的 60 秒时限，单独启用竞态检测复测用时 33.32 秒，通过。
   其余包均通过。两组测试都保留首轮失败记录，未再次完整运行全部用例。
 
+### 公开预览版核验
+
+[预览版 0.1.0-preview.20261213.1](https://github.com/shubolab/opengoland/releases/tag/v0.1.0-preview.20261213.1)
+由[发布工作流](https://github.com/shubolab/opengoland/actions/runs/49054957801)
+从提交 `0d63a0316022aaebeb70a472de8edbd34ffb4477` 构建。
+Windows x64、macOS arm64 和 macOS x64 的发布任务各通过 1,030 项
+Kotlin 测试、Go 竞态检查和安装验证。发布后重新下载全部 7 个文件，
+通过 `scripts/audit_public_release.py` 核对文件摘要、源码清单、原始测试
+结果和安装记录。详见[核验结果](../verification/releases/0.1.0-preview.20261213.1-independent-audit.json)。
+
+两份公开 DMG 均通过本机 `hdiutil verify`。只读挂载后，应用均通过
+`codesign --verify --deep --strict`。两者使用临时签名，未公证。
+REA 7.1.0 的 `inspect-go-binary` 读取了镜像内的 Go 引擎。两份引擎的
+`vcs.revision` 均为上述提交，`vcs.modified=false`。
+
+| 安装包 | 引擎 GOOS/GOARCH | REA 证据 ID |
+| --- | --- | --- |
+| Intel Mac | `darwin/amd64` | `ev_dcce26985f4981a73aacdac6867c3c3bcf9ae6743c6d43ac61f28e87b1041a6e` |
+| Apple silicon Mac | `darwin/arm64` | `ev_b2cdd107f15b3e248ecad403f3ecf454a7e61e6499f669bc7d333a82dae99581` |
+
 ## 推断
 
 旧实现从去重后的 PATH 取前四项。gopls 和 dlv 共用目录时，这个截取范围
@@ -81,5 +101,6 @@ shim 之后。未启用集成时仍在启动前设置 Go 工具路径。
 ## 未验证
 
 REA 保留了表中各组的全部原始终端帧，但进程采样不完整，不能据此断言
-所有后代进程的状态。未验证 Windows、远程终端、其他 shell 或其他
-mise 版本。本记录不代表完整终端验收或新版本发布。
+所有后代进程的状态。交互式终端验证使用本机的独立构建，未在公开安装包
+中重复该交互流程。Windows 终端、远程终端、其他 shell 和其他 mise 版本
+仍待验证。

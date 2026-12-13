@@ -32,13 +32,17 @@
 
 请从 [GitHub Releases](https://github.com/shubolab/opengoland/releases) 按系统和处理器选择安装包。Apple silicon Mac 选 `macos-arm64.dmg`，Intel Mac 选 `macos-x64.dmg`，Windows x64 选 `windows-x64-setup.exe`。各版本提供的架构以资产列表为准。GitHub 自动生成的 Source code 压缩包不能直接安装。
 
-预览版 [0.1.0-preview.20261212.1](https://github.com/shubolab/opengoland/releases/tag/v0.1.0-preview.20261212.1) 新增 Intel Mac 原生安装包（`darwin/amd64`）。下载后可核对 [SHA256SUMS](https://github.com/shubolab/opengoland/releases/download/v0.1.0-preview.20261212.1/SHA256SUMS)，具体测试见 [Intel Mac 验证记录](docs/reference/native-macos-x64-20261212.zh-CN.md)。
+预览版 [0.1.0-preview.20261213.1](https://github.com/shubolab/opengoland/releases/tag/v0.1.0-preview.20261213.1) 修复了终端可能丢失 `PATH` 首个目录的问题。启用 zsh 集成时，mise 初始化后，项目选择的 Go SDK 仍然优先。项目中禁用运行时的配置依然生效。
+
+[终端验证记录](docs/reference/terminal-path-20261213.zh-CN.md) · [安装包核验结果](docs/verification/releases/0.1.0-preview.20261213.1-independent-audit.json) · [SHA256SUMS](https://github.com/shubolab/opengoland/releases/download/v0.1.0-preview.20261213.1/SHA256SUMS)
 
 | 系统 | 直接下载 | 安装方法 |
 | --- | --- | --- |
-| Windows x64 | [下载 EXE 安装器](https://github.com/shubolab/opengoland/releases/download/v0.1.0-preview.20261212.1/open-Goland-0.1.0-preview.20261212.1-windows-x64-setup.exe) | 运行安装向导，从开始菜单启动 |
-| macOS，Apple silicon（M 系列芯片） | [下载 arm64 DMG](https://github.com/shubolab/opengoland/releases/download/v0.1.0-preview.20261212.1/open-Goland-0.1.0-preview.20261212.1-macos-arm64.dmg) | 打开镜像，将 `open Goland.app` 拖到「应用程序」，再打开应用 |
-| macOS，Intel | [下载 x64 DMG](https://github.com/shubolab/opengoland/releases/download/v0.1.0-preview.20261212.1/open-Goland-0.1.0-preview.20261212.1-macos-x64.dmg) | 打开镜像，将 `open Goland.app` 拖到「应用程序」，再打开应用 |
+| Windows x64 | [下载 EXE 安装器](https://github.com/shubolab/opengoland/releases/download/v0.1.0-preview.20261213.1/open-Goland-0.1.0-preview.20261213.1-windows-x64-setup.exe) | 运行安装向导，从开始菜单启动 |
+| macOS，Apple silicon（M 系列芯片） | [下载 arm64 DMG](https://github.com/shubolab/opengoland/releases/download/v0.1.0-preview.20261213.1/open-Goland-0.1.0-preview.20261213.1-macos-arm64.dmg) | 打开镜像，将 `open Goland.app` 拖到「应用程序」，再打开应用 |
+| macOS，Intel | [下载 x64 DMG](https://github.com/shubolab/opengoland/releases/download/v0.1.0-preview.20261213.1/open-Goland-0.1.0-preview.20261213.1-macos-x64.dmg) | 打开镜像，将 `open Goland.app` 拖到「应用程序」，再打开应用 |
+
+[上一版](https://github.com/shubolab/opengoland/releases/tag/v0.1.0-preview.20261212.1)新增了 [Intel Mac 原生安装包](docs/reference/native-macos-x64-20261212.zh-CN.md)。
 
 安装包自带 JVM（运行 IDE 所需的 Java 环境）、**Go 1.26.10、gopls 0.24.0，以及基于 Delve 1.27.2 的补丁构建**。基本的 Go 编辑、构建与测试无需另装 Java、Go 或语言服务工具；也可以选择自己安装的 Go SDK。
 
@@ -72,7 +76,7 @@ IDE 本身无需账号，没有计费、订阅或付费功能门槛。Git、GitH
 
 新建本地 **Terminal** 会使用当前项目选择的 Go SDK。即使你的 zsh、bash、fish 或 PowerShell 启动脚本重新设置了 `PATH`/`GOROOT`，IDE 也会在用户配置加载完成后恢复项目 SDK，并保留原有 shell 的 PATH 和自定义变量。终端仍从项目目录启动；关闭正在运行的终端并确认 Terminate 后，shell 及其前台子进程会一起结束。
 
-当前源码修复了 `0.1.0-preview.20261212.1` 中终端拼接路径时可能导致 `PATH` 首个目录失效的问题。启用 zsh 集成时，IDE 会等用户配置加载完再加入 Go 工具目录。如果某个命令仍指向 mise shim，请在系统终端和 IDE 终端进入**同一目录**，用 `command -v 命令名` 对照检查。项目的 mise 配置可能禁用了提供该命令的运行时。详见[终端验证记录](docs/reference/terminal-path-20261213.zh-CN.md)。
+预览版 `0.1.0-preview.20261213.1` 修复了 `0.1.0-preview.20261212.1` 中终端拼接路径时可能导致 `PATH` 首个目录失效的问题。启用 zsh 集成时，IDE 会等用户配置加载完再加入 Go 工具目录。如果某个命令仍指向 mise shim，请在系统终端和 IDE 终端进入**同一目录**，用 `command -v 命令名` 对照检查。项目的 mise 配置可能禁用了提供该命令的运行时。详见[终端验证记录](docs/reference/terminal-path-20261213.zh-CN.md)。
 
 SDK 下载会核对官方目录中的大小与 SHA-256，再验证解包后的 Go 版本和主目录；目标必须是新目录，已有 SDK 不会被覆盖。取消或验证失败不会登记为已安装 SDK。下载需要联网，项目依赖也可能需要访问网络。
 

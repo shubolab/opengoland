@@ -60,16 +60,23 @@ includes its JVM, Go SDK, gopls and Delve. No IDE account, payment or subscripti
 is required. Git/GitHub/private-repository authentication remains available.
 See [installation and platform requirements](docs/installation.md).
 
-[Preview 0.1.0-preview.20261212.1](https://github.com/shubolab/opengoland/releases/tag/v0.1.0-preview.20261212.1)
-adds a native Intel Mac installer (`darwin/amd64`). See the
-[release checksums](https://github.com/shubolab/opengoland/releases/download/v0.1.0-preview.20261212.1/SHA256SUMS)
-and [Intel Mac verification](docs/reference/native-macos-x64-20261212.zh-CN.md).
+[Preview 0.1.0-preview.20261213.1](https://github.com/shubolab/opengoland/releases/tag/v0.1.0-preview.20261213.1)
+fixes a bug that could hide commands in the first directory on your `PATH`.
+With zsh integration enabled, the project Go SDK takes precedence after mise
+loads. Project settings that disable a runtime still apply.
+
+[Terminal checks](docs/reference/terminal-path-20261213.zh-CN.md) ·
+[Release verification](docs/verification/releases/0.1.0-preview.20261213.1-independent-audit.json) ·
+[SHA256SUMS](https://github.com/shubolab/opengoland/releases/download/v0.1.0-preview.20261213.1/SHA256SUMS)
 
 | Platform | Direct installer download |
 | --- | --- |
-| Windows x64 | [Download EXE](https://github.com/shubolab/opengoland/releases/download/v0.1.0-preview.20261212.1/open-Goland-0.1.0-preview.20261212.1-windows-x64-setup.exe) |
-| macOS Apple silicon | [Download arm64 DMG](https://github.com/shubolab/opengoland/releases/download/v0.1.0-preview.20261212.1/open-Goland-0.1.0-preview.20261212.1-macos-arm64.dmg) |
-| macOS Intel | [Download x64 DMG](https://github.com/shubolab/opengoland/releases/download/v0.1.0-preview.20261212.1/open-Goland-0.1.0-preview.20261212.1-macos-x64.dmg) |
+| Windows x64 | [Download EXE](https://github.com/shubolab/opengoland/releases/download/v0.1.0-preview.20261213.1/open-Goland-0.1.0-preview.20261213.1-windows-x64-setup.exe) |
+| macOS Apple silicon | [Download arm64 DMG](https://github.com/shubolab/opengoland/releases/download/v0.1.0-preview.20261213.1/open-Goland-0.1.0-preview.20261213.1-macos-arm64.dmg) |
+| macOS Intel | [Download x64 DMG](https://github.com/shubolab/opengoland/releases/download/v0.1.0-preview.20261213.1/open-Goland-0.1.0-preview.20261213.1-macos-x64.dmg) |
+
+The [previous preview](https://github.com/shubolab/opengoland/releases/tag/v0.1.0-preview.20261212.1)
+introduced the [native Intel Mac installer](docs/reference/native-macos-x64-20261212.zh-CN.md).
 
 ### November preview verification
 
@@ -232,8 +239,8 @@ PowerShell startup files run, while the shell's own PATH and variables remain
 available. The terminal starts in the project directory. Terminating a running
 terminal closes the shell and its foreground child process.
 
-The current source fixes a Terminal bug in `0.1.0-preview.20261212.1` that
-could corrupt the first directory on the shell's `PATH`. With zsh integration,
+Preview `0.1.0-preview.20261213.1` fixes a bug in `0.1.0-preview.20261212.1`
+that could corrupt the first directory on the shell's `PATH`. With zsh integration,
 the IDE now adds the Go tools after the profile loads. If a CLI still resolves
 to a mise shim, run `command -v` with the CLI name in both terminals **in the
 same directory**. A project's mise settings can disable the runtime that provides

@@ -1,0 +1,213 @@
+{
+  "version": "0.1.0-preview.20261213.1",
+  "sourceCommit": "0d63a0316022aaebeb70a472de8edbd34ffb4477",
+  "runId": 49054957801,
+  "attempt": 1,
+  "producerEvent": "push",
+  "releaseState": "public",
+  "publishedAt": "2026-12-13T03:25:51Z",
+  "assets": {
+    "macos-provenance.tar.gz": {
+      "bytes": 4291651,
+      "sha256": "710020632e279af219f7e9666e0dcb15de4321df5ea43c3b36a212f4b6448824"
+    },
+    "macos-x64-provenance.tar.gz": {
+      "bytes": 4296057,
+      "sha256": "6e41251aff5881b4f649006c4b4dce763ca0fbe3f94cf508445d9f60cc22b130"
+    },
+    "open-Goland-0.1.0-preview.20261213.1-macos-arm64.dmg": {
+      "bytes": 1025748105,
+      "sha256": "a94785e4ac8c466692d8466ff7689e068460bd46b6ac4d9189bd44f730652796"
+    },
+    "open-Goland-0.1.0-preview.20261213.1-macos-x64.dmg": {
+      "bytes": 1019453824,
+      "sha256": "273a241541821a6e968b0ceab989c54e4ee89ebec26660fc5a03c1955a2b7420"
+    },
+    "open-Goland-0.1.0-preview.20261213.1-windows-x64-setup.exe": {
+      "bytes": 871292107,
+      "sha256": "ecf6e4df607d6bcfca47ae5215b6d6f150874b4b557cff7671e72e312f7aa608"
+    },
+    "SHA256SUMS": {
+      "bytes": 649,
+      "sha256": "12b9bae8e1f519f9d4f22301a482934c04b06bd260dc581bc54f4aa6ab151c3d"
+    },
+    "windows-provenance.tar.gz": {
+      "bytes": 6929935,
+      "sha256": "93abdce023561233fae32d5fbf29bfae52d282555cc12138a21f21db78c5f833"
+    }
+  },
+  "windows": {
+    "tests": {
+      "reports": 180,
+      "tests": 1030,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "goRace": {
+      "packages": {
+        "github.com/shubolab/opengoland/engine/cmd/opengoland-engine": "skip",
+        "github.com/shubolab/opengoland/engine/internal/engine": "pass",
+        "github.com/shubolab/opengoland/engine/internal/generate/jsonstruct": "pass",
+        "github.com/shubolab/opengoland/engine/internal/generate/methods": "pass",
+        "github.com/shubolab/opengoland/engine/internal/generate/structs": "pass",
+        "github.com/shubolab/opengoland/engine/internal/generate/tags": "pass",
+        "github.com/shubolab/opengoland/engine/internal/generate/tests": "pass",
+        "github.com/shubolab/opengoland/engine/internal/processowner": "pass",
+        "github.com/shubolab/opengoland/engine/internal/protocol": "pass",
+        "github.com/shubolab/opengoland/engine/internal/refactor/native": "pass",
+        "github.com/shubolab/opengoland/engine/internal/refactor/signature": "pass",
+        "github.com/shubolab/opengoland/engine/internal/rpc": "pass",
+        "github.com/shubolab/opengoland/engine/internal/search/types": "pass"
+      },
+      "passEvents": 347,
+      "processownerTests": [
+        "TestCompletedLauncherCannotLeaveItsChildOrPipes",
+        "TestExistingEngineModesRemainUnclaimed",
+        "TestKillingOwnerStopsAlreadyStartedChildrenAndPipes",
+        "TestMalformedOwnerRequestsCannotReachAPlatformLauncher",
+        "TestOwnedCommandFixture",
+        "TestOwnedCommandPreservesArgumentsEnvironmentDirectoryStreamsAndStatus",
+        "TestParentLifetimePipeEOFStopsOwnedChildrenAndPipes",
+        "TestReadinessWaitsForARealWindowsSharingLock"
+      ],
+      "moduleDownloadDiagnostics": 0
+    },
+    "native": {
+      "installExitCode": 0,
+      "uninstallExitCode": 0,
+      "installedSmoke": "pass",
+      "scope": "Real installer bytes, native version and visible project-frame startup, explicit installed bundled tools and one uncached Go test via engine RPC; not interactive editor parity or Kotlin default-resolver acceptance."
+    }
+  },
+  "macos": {
+    "tests": {
+      "reports": 180,
+      "tests": 1030,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "goRace": {
+      "packages": {
+        "github.com/shubolab/opengoland/engine/cmd/opengoland-engine": "skip",
+        "github.com/shubolab/opengoland/engine/internal/engine": "pass",
+        "github.com/shubolab/opengoland/engine/internal/generate/jsonstruct": "pass",
+        "github.com/shubolab/opengoland/engine/internal/generate/methods": "pass",
+        "github.com/shubolab/opengoland/engine/internal/generate/structs": "pass",
+        "github.com/shubolab/opengoland/engine/internal/generate/tags": "pass",
+        "github.com/shubolab/opengoland/engine/internal/generate/tests": "pass",
+        "github.com/shubolab/opengoland/engine/internal/processowner": "pass",
+        "github.com/shubolab/opengoland/engine/internal/protocol": "pass",
+        "github.com/shubolab/opengoland/engine/internal/refactor/native": "pass",
+        "github.com/shubolab/opengoland/engine/internal/refactor/signature": "pass",
+        "github.com/shubolab/opengoland/engine/internal/rpc": "pass",
+        "github.com/shubolab/opengoland/engine/internal/search/types": "pass"
+      },
+      "passEvents": 349,
+      "processownerTests": [
+        "TestExistingEngineModesRemainUnclaimed",
+        "TestMalformedOwnerRequestsCannotReachAPlatformLauncher"
+      ],
+      "moduleDownloadDiagnostics": 4
+    },
+    "native": {
+      "sourceDirty": false,
+      "sourceDigest": "d4ed13fc0d292431f5d32902054f205cf5989a233d11f5d3224132c9b48a2064",
+      "imageVerified": true,
+      "mountedAndCopied": true,
+      "signatureVerified": true,
+      "signing": "ad-hoc; not notarized",
+      "scope": "Actual DMG verify, mount/install copy, signatures, native version, bundled tools and one uncached pure-Go test; not full interactive parity.",
+      "installedMachOArchitectures": {
+        "Contents/MacOS/idea": [
+          "arm64"
+        ],
+        "Contents/jbr/Contents/Home/bin/java": [
+          "arm64"
+        ],
+        "Contents/plugins/opengoland/bin/opengoland-engine": [
+          "arm64"
+        ],
+        "Contents/plugins/opengoland/tools/go/bin/go": [
+          "arm64"
+        ],
+        "Contents/plugins/opengoland/tools/bin/gopls": [
+          "arm64"
+        ],
+        "Contents/plugins/opengoland/tools/bin/dlv": [
+          "arm64"
+        ],
+        "Contents/plugins/opengoland/tools/go/pkg/tool/darwin_arm64/test2json": [
+          "arm64"
+        ]
+      }
+    }
+  },
+  "macos-x64": {
+    "tests": {
+      "reports": 180,
+      "tests": 1030,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "goRace": {
+      "packages": {
+        "github.com/shubolab/opengoland/engine/cmd/opengoland-engine": "skip",
+        "github.com/shubolab/opengoland/engine/internal/engine": "pass",
+        "github.com/shubolab/opengoland/engine/internal/generate/jsonstruct": "pass",
+        "github.com/shubolab/opengoland/engine/internal/generate/methods": "pass",
+        "github.com/shubolab/opengoland/engine/internal/generate/structs": "pass",
+        "github.com/shubolab/opengoland/engine/internal/generate/tags": "pass",
+        "github.com/shubolab/opengoland/engine/internal/generate/tests": "pass",
+        "github.com/shubolab/opengoland/engine/internal/processowner": "pass",
+        "github.com/shubolab/opengoland/engine/internal/protocol": "pass",
+        "github.com/shubolab/opengoland/engine/internal/refactor/native": "pass",
+        "github.com/shubolab/opengoland/engine/internal/refactor/signature": "pass",
+        "github.com/shubolab/opengoland/engine/internal/rpc": "pass",
+        "github.com/shubolab/opengoland/engine/internal/search/types": "pass"
+      },
+      "passEvents": 349,
+      "processownerTests": [
+        "TestExistingEngineModesRemainUnclaimed",
+        "TestMalformedOwnerRequestsCannotReachAPlatformLauncher"
+      ],
+      "moduleDownloadDiagnostics": 4
+    },
+    "native": {
+      "sourceDirty": false,
+      "sourceDigest": "d4ed13fc0d292431f5d32902054f205cf5989a233d11f5d3224132c9b48a2064",
+      "imageVerified": true,
+      "mountedAndCopied": true,
+      "signatureVerified": true,
+      "signing": "ad-hoc; not notarized",
+      "scope": "Actual DMG verify, mount/install copy, signatures, native version, bundled tools and one uncached pure-Go test; not full interactive parity.",
+      "installedMachOArchitectures": {
+        "Contents/MacOS/idea": [
+          "x86_64"
+        ],
+        "Contents/jbr/Contents/Home/bin/java": [
+          "x86_64"
+        ],
+        "Contents/plugins/opengoland/bin/opengoland-engine": [
+          "x86_64"
+        ],
+        "Contents/plugins/opengoland/tools/go/bin/go": [
+          "x86_64"
+        ],
+        "Contents/plugins/opengoland/tools/bin/gopls": [
+          "x86_64"
+        ],
+        "Contents/plugins/opengoland/tools/bin/dlv": [
+          "x86_64"
+        ],
+        "Contents/plugins/opengoland/tools/go/pkg/tool/darwin_amd64/test2json": [
+          "x86_64"
+        ]
+      }
+    }
+  },
+  "sourceInputs": 599,
+  "sourceDigest": "d4ed13fc0d292431f5d32902054f205cf5989a233d11f5d3224132c9b48a2064"
+}
