@@ -232,6 +232,13 @@ PowerShell startup files run, while the shell's own PATH and variables remain
 available. The terminal starts in the project directory. Terminating a running
 terminal closes the shell and its foreground child process.
 
+The current source fixes a Terminal bug in `0.1.0-preview.20261212.1` that
+could corrupt the first directory on the shell's `PATH`. With zsh integration,
+the IDE now adds the Go tools after the profile loads. If a CLI still resolves
+to a mise shim, run `command -v` with the CLI name in both terminals **in the
+same directory**. A project's mise settings can disable the runtime that provides
+the CLI. [Terminal checks (Chinese)](docs/reference/terminal-path-20261213.zh-CN.md)
+
 Current source adds native Go Template, SQL, Dockerfile and HTTP request
 highlighting. In `.http` files, run one request or use **Run All Requests** for
 sequential execution. Native Services shows named results, formatted JSON and

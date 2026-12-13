@@ -55,27 +55,35 @@ internal class GoTerminalCompletionInitializer : com.intellij.ide.ApplicationIni
 }
 
 internal object GoTerminalEnvironment {
+    private const val PREPEND_PATH = "_INTELLIJ_FORCE_PREPEND_PATH"
+
     fun apply(project: Project, terminalEnvironment: MutableMap<String, String>) {
         val settings = GoToolchain.capture(project)
         val configured = GoToolchain.parseEnvironment(settings.environment)
-        val command = GoToolchain.command(project, "go", emptyList(), settings)
-        val shellPath = environmentValue(terminalEnvironment, "PATH")
-        terminalEnvironment.putAll(configured)
+        val (command, toolDirectories) = GoToolchain.prepareCommand(project, "go", emptyList(), settings)
+        // With zsh integration, add the SDK only after .zshrc. If mise sees it in
+        // the initial PATH it can move it behind its shims on the first prompt.
+        val integratedZsh = !terminalEnvironment["JETBRAINS_INTELLIJ_ZSH_DIR"].isNullOrBlank()
+        val initialTools = if (integratedZsh) emptyList() else toolDirectories
+        val projectPath = environmentValue(configured, "PATH")
+        if (initialTools.isNotEmpty() || projectPath.isNotEmpty()) {
+            val shellPath = environmentValue(terminalEnvironment, "PATH")
+            val combinedPath = (initialTools + projectPath.split(File.pathSeparatorChar) + shellPath.split(File.pathSeparatorChar))
+                .filter(String::isNotBlank).distinct().joinToString(File.pathSeparator)
+            putEnvironment(terminalEnvironment, "PATH", combinedPath)
+        }
+        // Shell integration concatenates the prefix verbatim, including the
+        // separator before any other customizer's prefix and the user's PATH.
+        val prefix = toolDirectories.joinToString(File.pathSeparator, postfix = File.pathSeparator)
+        putEnvironment(terminalEnvironment, PREPEND_PATH, prefix + environmentValue(terminalEnvironment, PREPEND_PATH))
+
+        // Use the command's effective overrides, including build tags and target fields.
         command.environment.forEach { (name, value) ->
-            if (name == "GOROOT" || name == "GOFLAGS" || name == "GOOS" || name == "GOARCH" || name == "CGO_ENABLED") {
+            if (!name.equals("PATH", ignoreCase = System.getProperty("os.name").startsWith("Windows"))) {
                 putEnvironment(terminalEnvironment, name, value)
                 putEnvironment(terminalEnvironment, "_INTELLIJ_FORCE_SET_$name", value)
             }
         }
-        configured.filterKeys { !it.equals("PATH", ignoreCase = System.getProperty("os.name").startsWith("Windows")) }
-            .forEach { (name, value) -> putEnvironment(terminalEnvironment, "_INTELLIJ_FORCE_SET_$name", value) }
-        val projectPath = command.environment["PATH"].orEmpty()
-        val combinedPath = (projectPath.split(File.pathSeparatorChar) + shellPath.split(File.pathSeparatorChar))
-            .filter(String::isNotBlank).distinct().joinToString(File.pathSeparator)
-        putEnvironment(terminalEnvironment, "PATH", combinedPath)
-        val forcedPrefix = projectPath.split(File.pathSeparatorChar).take(4)
-            .filter(String::isNotBlank).distinct().joinToString(File.pathSeparator)
-        if (forcedPrefix.isNotEmpty()) putEnvironment(terminalEnvironment, "_INTELLIJ_FORCE_PREPEND_PATH", forcedPrefix)
     }
 
     private fun environmentValue(environment: Map<String, String>, name: String): String =

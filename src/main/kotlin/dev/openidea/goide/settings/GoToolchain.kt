@@ -31,7 +31,12 @@ object GoToolchain {
 
     fun command(project: Project, tool: String, args: List<String>): GeneralCommandLine = command(project, tool, args, capture(project))
 
-    fun command(project: Project, tool: String, args: List<String>, settings: Settings): GeneralCommandLine {
+    fun command(project: Project, tool: String, args: List<String>, settings: Settings): GeneralCommandLine =
+        prepareCommand(project, tool, args, settings).commandLine
+
+    internal data class PreparedCommand(val commandLine: GeneralCommandLine, val toolDirectories: List<String>)
+
+    internal fun prepareCommand(project: Project, tool: String, args: List<String>, settings: Settings): PreparedCommand {
         val configured = when (tool) {
             "go" -> settings.goExecutable
             "gopls" -> settings.goplsExecutable
@@ -41,14 +46,14 @@ object GoToolchain {
         val executable = resolve(tool, configured)
             ?: throw IllegalStateException("$tool was not found. Configure it in Settings > Go.")
         val cmd = GeneralCommandLine(executable).withParameters(args).withWorkDirectory(project.basePath)
-        val go = resolve("go", settings.goExecutable)
+        val go = if (tool == "go") executable else resolve("go", settings.goExecutable)
         val environment = parseEnvironment(settings.environment).toMutableMap()
         val toolDirectories = listOfNotNull(
             go?.let { Path.of(it).parent.toString() },
             resolve("gopls", settings.goplsExecutable)?.let { Path.of(it).parent.toString() },
             resolve("dlv", settings.delveExecutable)?.let { Path.of(it).parent.toString() },
             Path.of(System.getProperty("user.home"), "go", "bin").toString(),
-        )
+        ).distinct()
         val inheritedPath = environment["PATH"] ?: System.getenv("PATH").orEmpty()
         environment["PATH"] = (toolDirectories + inheritedPath.split(File.pathSeparatorChar))
             .filter(String::isNotBlank).distinct().joinToString(File.pathSeparator)
@@ -69,7 +74,7 @@ object GoToolchain {
         if (settings.goos.isNotBlank()) cmd.withEnvironment("GOOS", settings.goos)
         if (settings.goarch.isNotBlank()) cmd.withEnvironment("GOARCH", settings.goarch)
         if (settings.cgoEnabled.isNotBlank()) cmd.withEnvironment("CGO_ENABLED", settings.cgoEnabled)
-        return cmd
+        return PreparedCommand(cmd, toolDirectories)
     }
 
     /**

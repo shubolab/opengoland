@@ -54,13 +54,15 @@ class GoTerminalCustomizerTest : LightPlatformTestCase() {
         }
     }
 
+    private fun selectedGo() = Path.of(requireNotNull(
+        System.getProperty("opengoland.testGo")?.takeIf(String::isNotBlank)
+            ?: System.getenv("OPENGOLAND_GO_TEST")?.takeIf(String::isNotBlank)
+    ) { "A real selected Go SDK is required" }).toRealPath()
+
     fun testProjectGoSdkPrecedesShellPathAndAppliesProjectEnvironment() {
         val settings = GoProjectSettings.get(project)
         val previous = GoProjectSettings.Data().also { XmlSerializerUtil.copyBean(settings, it) }
-        val go = Path.of(requireNotNull(
-            System.getProperty("opengoland.testGo")?.takeIf(String::isNotBlank)
-                ?: System.getenv("OPENGOLAND_GO_TEST")?.takeIf(String::isNotBlank)
-        ) { "A real selected Go SDK is required" }).toRealPath()
+        val go = selectedGo()
         val shellBin = Path.of(project.basePath!!).resolve("shell-bin").toString()
         try {
             EdtTestUtil.runInEdtAndWait<RuntimeException> {
@@ -101,6 +103,47 @@ class GoTerminalCustomizerTest : LightPlatformTestCase() {
             assertEquals("arm64", environment["GOARCH"])
             assertEquals("0", environment["CGO_ENABLED"])
             assertTrue(Registry.get(GoTerminalCustomizer.TERMINAL_COMPLETION_POPUP_REGISTRY_KEY).asBoolean())
+        } finally {
+            EdtTestUtil.runInEdtAndWait<RuntimeException> { XmlSerializerUtil.copyBean(previous, settings) }
+        }
+    }
+
+    fun testShellStartupPreservesLocalBinAndMiseOrderWhenToolsShareABin() {
+        val settings = GoProjectSettings.get(project)
+        val previous = GoProjectSettings.Data().also { XmlSerializerUtil.copyBean(settings, it) }
+        val go = selectedGo()
+        val tools = Path.of(System.getProperty("opengoland.completionGopls")?.takeIf(String::isNotBlank)
+            ?: System.getenv("OPENGOLAND_GOPLS_TEST")?.takeIf(String::isNotBlank) ?: go.toString()).toRealPath()
+        val goBins = listOf(
+            go.parent.toString(), tools.parent.toString(), Path.of(System.getProperty("user.home"), "go", "bin").toString(),
+        ).distinct()
+        val separator = File.pathSeparator
+        val loginBins = listOf("/home/me/.local/bin", "/mise/installs/node/24/bin", "/mise/shims", "/usr/bin")
+        val loginPath = loginBins.joinToString(separator)
+        val key = "_INTELLIJ_FORCE_PREPEND_PATH"
+        try {
+            EdtTestUtil.runInEdtAndWait<RuntimeException> {
+                settings.goExecutable = go.toString()
+                // Only resolve these paths. The bundled gopls and dlv share a directory.
+                settings.goplsExecutable = tools.toString()
+                settings.delveExecutable = tools.toString()
+                settings.environment = ""
+            }
+            val shell = mutableMapOf("PATH" to "/usr/bin", "JETBRAINS_INTELLIJ_ZSH_DIR" to "/terminal/zsh")
+            GoTerminalEnvironment.apply(project, shell)
+            assertEquals("mise must see the original PATH during activation", "/usr/bin", shell["PATH"])
+            // The platform concatenates the raw prefix with the PATH produced by .zshrc.
+            assertEquals(goBins + loginBins, (shell.getValue(key) + loginPath).split(separator))
+
+            val plain = mutableMapOf("PATH" to loginPath)
+            GoTerminalEnvironment.apply(project, plain)
+            assertEquals(goBins + loginBins, plain.getValue("PATH").split(separator))
+
+            EdtTestUtil.runInEdtAndWait<RuntimeException> { settings.environment = "PATH=/mise/shims" }
+            val custom = mutableMapOf("PATH" to "/usr/bin", key to "/other plugin/bin$separator")
+            GoTerminalEnvironment.apply(project, custom)
+            assertEquals(goBins + listOf("/mise/shims", "/usr/bin"), custom.getValue("PATH").split(separator))
+            assertEquals(goBins + "/other plugin/bin" + loginBins, (custom.getValue(key) + loginPath).split(separator))
         } finally {
             EdtTestUtil.runInEdtAndWait<RuntimeException> { XmlSerializerUtil.copyBean(previous, settings) }
         }
