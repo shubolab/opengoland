@@ -2,7 +2,7 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-[Source repository](https://github.com/shubolab/opengoland)
+[Download](#download) · [Source repository](https://github.com/vibecodingworks/opengoland)
 
 An independent desktop IDE for Go, implemented in Kotlin on the open-source
 IntelliJ Platform. The product reference is the locally installed GoLand
@@ -52,37 +52,37 @@ Published installer versions are listed below.
 
 ## Download
 
-Choose the installer for your system and processor. Use `macos-arm64.dmg` on an
-Apple silicon Mac, `macos-x64.dmg` on an Intel Mac, or
-`windows-x64-setup.exe` on Windows x64. [GitHub Releases](https://github.com/shubolab/opengoland/releases)
-lists the assets for each version. The distribution
-includes its JVM, Go SDK, gopls and Delve. No IDE account, payment or subscription
-is required. Git/GitHub/private-repository authentication remains available.
-See [installation and platform requirements](docs/installation.md).
+Choose your platform to download the latest available installer, including previews.
 
-[Preview 0.1.0-preview.20261213.1](https://github.com/shubolab/opengoland/releases/tag/v0.1.0-preview.20261213.1)
+| Platform | Direct installer download |
+| --- | --- |
+| Windows x64 | [Download EXE](https://vibecodingworks.github.io/.github/?latest=opengoland/windows-x64) |
+| macOS Apple silicon | [Download arm64 DMG](https://vibecodingworks.github.io/.github/?latest=opengoland/macos-arm64) |
+| macOS Intel | [Download x64 DMG](https://vibecodingworks.github.io/.github/?latest=opengoland/macos-x64) |
+
+[SHA256SUMS](https://vibecodingworks.github.io/.github/?latest=opengoland/checksums) · [All releases](https://github.com/vibecodingworks/opengoland/releases) · [Installation and platform requirements](docs/installation.md)
+
+The distribution includes its JVM, Go SDK, gopls and Delve. No IDE account, payment or subscription
+is required. Git/GitHub/private-repository authentication remains available.
+
+### December preview verification
+
+[Preview 0.1.0-preview.20261213.1](https://github.com/vibecodingworks/opengoland/releases/tag/v0.1.0-preview.20261213.1)
 fixes a bug that could hide commands in the first directory on your `PATH`.
 With zsh integration enabled, the project Go SDK takes precedence after mise
 loads. Project settings that disable a runtime still apply.
 
 [Terminal checks](docs/reference/terminal-path-20261213.zh-CN.md) ·
-[Release verification](docs/verification/releases/0.1.0-preview.20261213.1-independent-audit.json) ·
-[SHA256SUMS](https://github.com/shubolab/opengoland/releases/download/v0.1.0-preview.20261213.1/SHA256SUMS)
+[Release verification](docs/verification/releases/0.1.0-preview.20261213.1-independent-audit.json)
 
-| Platform | Direct installer download |
-| --- | --- |
-| Windows x64 | [Download EXE](https://github.com/shubolab/opengoland/releases/download/v0.1.0-preview.20261213.1/open-Goland-0.1.0-preview.20261213.1-windows-x64-setup.exe) |
-| macOS Apple silicon | [Download arm64 DMG](https://github.com/shubolab/opengoland/releases/download/v0.1.0-preview.20261213.1/open-Goland-0.1.0-preview.20261213.1-macos-arm64.dmg) |
-| macOS Intel | [Download x64 DMG](https://github.com/shubolab/opengoland/releases/download/v0.1.0-preview.20261213.1/open-Goland-0.1.0-preview.20261213.1-macos-x64.dmg) |
-
-The [previous preview](https://github.com/shubolab/opengoland/releases/tag/v0.1.0-preview.20261212.1)
+[Preview 0.1.0-preview.20261212.1](https://github.com/vibecodingworks/opengoland/releases/tag/v0.1.0-preview.20261212.1)
 introduced the [native Intel Mac installer](docs/reference/native-macos-x64-20261212.zh-CN.md).
 
 ### November preview verification
 
-[Preview 0.1.0-preview.20261114.3](https://github.com/shubolab/opengoland/releases/tag/v0.1.0-preview.20261114.3)
+[Preview 0.1.0-preview.20261114.3](https://github.com/vibecodingworks/opengoland/releases/tag/v0.1.0-preview.20261114.3)
 shipped Apple silicon and Windows installers,
-[SHA256SUMS](https://github.com/shubolab/opengoland/releases/download/v0.1.0-preview.20261114.3/SHA256SUMS)
+`SHA256SUMS`
 and separate platform build and installation records.
 
 This preview fixes recovery when an already watched local `replace` dependency

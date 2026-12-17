@@ -1,6 +1,6 @@
 # open Goland
 
-[English](README.md) | [简体中文](README.zh-CN.md)
+[English](README.md) | [简体中文](README.zh-CN.md) | [下载与安装](#下载与安装)
 
 **一个正在开发的独立 Go 桌面 IDE。** 有原生的项目窗口、代码编辑器、运行与测试面板、调试器、终端和 Git 工具，目标是逐步对齐 GoLand 的完整日常工作流程。
 
@@ -30,27 +30,31 @@
 
 ## 下载与安装
 
-请从 [GitHub Releases](https://github.com/shubolab/opengoland/releases) 按系统和处理器选择安装包。Apple silicon Mac 选 `macos-arm64.dmg`，Intel Mac 选 `macos-x64.dmg`，Windows x64 选 `windows-x64-setup.exe`。各版本提供的架构以资产列表为准。GitHub 自动生成的 Source code 压缩包不能直接安装。
-
-预览版 [0.1.0-preview.20261213.1](https://github.com/shubolab/opengoland/releases/tag/v0.1.0-preview.20261213.1) 修复了终端可能丢失 `PATH` 首个目录的问题。启用 zsh 集成时，mise 初始化后，项目选择的 Go SDK 仍然优先。项目中禁用运行时的配置依然生效。
-
-[终端验证记录](docs/reference/terminal-path-20261213.zh-CN.md) · [安装包核验结果](docs/verification/releases/0.1.0-preview.20261213.1-independent-audit.json) · [SHA256SUMS](https://github.com/shubolab/opengoland/releases/download/v0.1.0-preview.20261213.1/SHA256SUMS)
+按系统和处理器下载最新可用版本（含预览版）。
 
 | 系统 | 直接下载 | 安装方法 |
 | --- | --- | --- |
-| Windows x64 | [下载 EXE 安装器](https://github.com/shubolab/opengoland/releases/download/v0.1.0-preview.20261213.1/open-Goland-0.1.0-preview.20261213.1-windows-x64-setup.exe) | 运行安装向导，从开始菜单启动 |
-| macOS，Apple silicon（M 系列芯片） | [下载 arm64 DMG](https://github.com/shubolab/opengoland/releases/download/v0.1.0-preview.20261213.1/open-Goland-0.1.0-preview.20261213.1-macos-arm64.dmg) | 打开镜像，将 `open Goland.app` 拖到「应用程序」，再打开应用 |
-| macOS，Intel | [下载 x64 DMG](https://github.com/shubolab/opengoland/releases/download/v0.1.0-preview.20261213.1/open-Goland-0.1.0-preview.20261213.1-macos-x64.dmg) | 打开镜像，将 `open Goland.app` 拖到「应用程序」，再打开应用 |
+| Windows x64 | [下载 EXE 安装器](https://vibecodingworks.github.io/.github/?latest=opengoland/windows-x64) | 运行安装向导，从开始菜单启动 |
+| macOS，Apple silicon（M 系列芯片） | [下载 arm64 DMG](https://vibecodingworks.github.io/.github/?latest=opengoland/macos-arm64) | 打开镜像，将 `open Goland.app` 拖到「应用程序」，再打开应用 |
+| macOS，Intel | [下载 x64 DMG](https://vibecodingworks.github.io/.github/?latest=opengoland/macos-x64) | 打开镜像，将 `open Goland.app` 拖到「应用程序」，再打开应用 |
 
-[上一版](https://github.com/shubolab/opengoland/releases/tag/v0.1.0-preview.20261212.1)新增了 [Intel Mac 原生安装包](docs/reference/native-macos-x64-20261212.zh-CN.md)。
+[SHA256SUMS](https://vibecodingworks.github.io/.github/?latest=opengoland/checksums) · [所有版本](https://github.com/vibecodingworks/opengoland/releases)
 
 安装包自带 JVM（运行 IDE 所需的 Java 环境）、**Go 1.26.10、gopls 0.24.0，以及基于 Delve 1.27.2 的补丁构建**。基本的 Go 编辑、构建与测试无需另装 Java、Go 或语言服务工具；也可以选择自己安装的 Go SDK。
 
 每个发布版本提供 `.exe`、`.dmg`、`SHA256SUMS` 和各安装包的构建与安装验证记录。已公开版本的安装包不会原地替换，后续修改使用新版本号。
 
+### 12 月预览版验证
+
+预览版 [0.1.0-preview.20261213.1](https://github.com/vibecodingworks/opengoland/releases/tag/v0.1.0-preview.20261213.1) 修复了终端可能丢失 `PATH` 首个目录的问题。启用 zsh 集成时，mise 初始化后，项目选择的 Go SDK 仍然优先。项目中禁用运行时的配置依然生效。
+
+[终端验证记录](docs/reference/terminal-path-20261213.zh-CN.md) · [安装包核验结果](docs/verification/releases/0.1.0-preview.20261213.1-independent-audit.json)
+
+[0.1.0-preview.20261212.1](https://github.com/vibecodingworks/opengoland/releases/tag/v0.1.0-preview.20261212.1)新增了 [Intel Mac 原生安装包](docs/reference/native-macos-x64-20261212.zh-CN.md)。
+
 ### 11 月预览版验证
 
-[0.1.0-preview.20261114.3](https://github.com/shubolab/opengoland/releases/tag/v0.1.0-preview.20261114.3) 修复了已经在监视的本地 `replace` 依赖目录被移走、随后在原路径重新创建时的编辑器错误更新。只恢复外部依赖的代码后，错误也会自动消失，且无需修改调用方、手动刷新或重启 Go 语言服务。本机 macOS 实际操作还通过了无缓存原生测试和含中文、emoji 输出的程序运行，见[目录恢复记录](docs/reference/external-root-recovery-20261114.zh-CN.md)。
+[0.1.0-preview.20261114.3](https://github.com/vibecodingworks/opengoland/releases/tag/v0.1.0-preview.20261114.3) 修复了已经在监视的本地 `replace` 依赖目录被移走、随后在原路径重新创建时的编辑器错误更新。只恢复外部依赖的代码后，错误也会自动消失，且无需修改调用方、手动刷新或重启 Go 语言服务。本机 macOS 实际操作还通过了无缓存原生测试和含中文、emoji 输出的程序运行，见[目录恢复记录](docs/reference/external-root-recovery-20261114.zh-CN.md)。
 
 此前 `.14.2` 的透明底 Go 小地鼠（Gopher）、红绿测试角标、模块/工作区标记和功能侧栏继续保留；已有本地依赖文件变化刷新、零参数提示、Windows 安装后启动初始化，以及工程信息查询结束或取消时只回收本次启动的工具进程，也继续包含。此前 `.14.1` Windows 候选失败未发布，[原始失败记录](docs/verification/windows-build-context-process-20261114/REPORT.zh-CN.md)继续保留。已有 HTTP、插件与中文界面、终端/SDK 功能同样保留。
 
@@ -245,10 +249,10 @@ Windows 构建在 Windows 上执行，入口与完整安装/卸载检查见[发�
 
 - [插件与中文安装验证](docs/verification/plugin-compatibility.md)：匹配语言包、原生插件流程、重启与具体证据范围。
 - [公开 0.1.0-preview.20261110.3 中文与插件原生检查](docs/verification/plugin-compatibility-public-native.json)：完整下载 DMG 后的安装、中文启用、插件动作及 Go Run/Test。
-- [当前公开版本记录](docs/verification/releases/0.1.0-preview.20261114.3.json)：两个系统的安装包、校验值、构建与安装检查。
+- [11 月预览版验证记录](docs/verification/releases/0.1.0-preview.20261114.3.json)：两个系统的安装包、校验值、构建与安装检查。
 - [公开 0.1.0-preview.20261110.2 macOS 新建项目检查](docs/verification/sdk-project-management-public-native.json)：默认 SDK 新建项目、Run/Test、状态恢复，以及未完成的本地 SDK 文件选择器验证。
 - [完整产品验收矩阵](docs/reference/acceptance-matrix.json)：完整目标和仍未完成的验收项。
 - [参考调查](docs/reference/README.md)、[REA 证据台账](docs/reference/rea-ledger.md)：实际参考版本、可见资源和证据局限。
 - [Go 引擎说明](engine/README.md)、[固定平台版本](product/platform.lock.json)：源码开发与协议细节。
 
-如果遇到问题，请在仓库 [Issues](https://github.com/shubolab/opengoland/issues) 中提供系统、安装版本、复现步骤及相关错误信息。提交日志前请自行去掉项目密钥、令牌和私人路径信息。
+如果遇到问题，请在仓库 [Issues](https://github.com/vibecodingworks/opengoland/issues) 中提供系统、安装版本、复现步骤及相关错误信息。提交日志前请自行去掉项目密钥、令牌和私人路径信息。
