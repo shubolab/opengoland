@@ -1,6 +1,6 @@
 # 安装 open Goland
 
-在 [GitHub Releases](https://github.com/shubolab/opengoland/releases) 下载对应系统和处理器的安装包。每个版本提供的架构以资产列表为准。源码压缩包不是安装程序。
+在 [GitHub Releases](https://github.com/vibecodingworks/opengoland/releases) 下载对应系统和处理器的安装包。每个版本提供的架构以资产列表为准。源码压缩包不是安装程序。
 
 | 系统 | 安装包 | 安装方式 |
 | --- | --- | --- |
@@ -51,6 +51,30 @@ Windows 启动子进程仍受系统工作目录长度限制；项目根目录超
 可能出现 `CreateProcess 267`。当前尚未验证任意超长项目路径支持，建议将项目放在较短路径下。
 构建测试仅缩短框架重复生成的目录前缀，保留中文、空格、文件内容及相对路径验证。
 参见 [Microsoft 的工作目录说明](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-setcurrentdirectory#parameters)。
+
+## macOS CLI
+
+Install **open Goland.app** in `/Applications` or `~/Applications`. If the DMG includes **Install opengoland.command**, double-click it after copying the app. For earlier releases, save [install-cli.sh](../scripts/install-cli.sh) and run it with `sh` as shown below.
+
+将 **open Goland.app** 拖入 `/Applications` 或 `~/Applications`。如果安装镜像里有 **Install opengoland.command**，双击即可安装终端命令。旧版用户可将 [install-cli.sh](../scripts/install-cli.sh) 保存到下载目录后运行以下命令。
+
+```sh
+sh "$HOME/Downloads/install-cli.sh"
+```
+
+If `~/.local/bin` is missing from `PATH`, add `export PATH="$HOME/.local/bin:$PATH"` to `~/.zshrc` and reopen Terminal.
+
+如果终端找不到命令，将 `export PATH="$HOME/.local/bin:$PATH"` 加入 `~/.zshrc` 并重开终端。
+
+```sh
+opengoland .
+opengoland "my project"
+opengoland --line 12 main.go
+```
+
+For a custom location, set `OPENGOLAND_APP` to the absolute path of the app bundle. To remove just the command, delete `~/.local/bin/opengoland`.
+
+自定义安装位置时，把 `OPENGOLAND_APP` 设为应用的完整路径。删除 `~/.local/bin/opengoland` 即可移除命令。原版 `goland` 命令不受影响。
 
 ## 插件与中文界面
 

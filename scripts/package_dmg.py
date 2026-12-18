@@ -162,12 +162,18 @@ def package(version, output, reuse_go=None):
         stage = Path(temporary)
         run(["ditto", app, stage / app.name], proof / "stage-copy.log")
         (stage / "Applications").symlink_to("/Applications", target_is_directory=True)
+        cli_source = ROOT / "scripts/install-cli.sh"
+        cli_installer = stage / "Install opengoland.command"
+        shutil.copyfile(cli_source, cli_installer)
+        cli_installer.chmod(0o755)
         (stage / "Install.txt").write_text(
             "Drag open Goland.app to Applications, then open it.\n"
+            "Optional: double-click Install opengoland.command to add ~/.local/bin/opengoland.\n"
+            "From your project directory, run opengoland . to open the project.\n"
             "The app includes Java, the Go SDK, gopls and Delve. No IDE account or subscription is required.\n"
             "This preview uses ad-hoc signing and is not notarized. macOS may require per-app approval.\n"
             "Go debugging on macOS currently requires Apple's Command Line Tools (debugserver).\n"
-            "Source and notices: https://github.com/shubolab/opengoland\n")
+            "Source and notices: https://github.com/vibecodingworks/opengoland\n")
         run(["hdiutil", "create", "-volname", "open Goland", "-srcfolder", stage,
              "-format", "UDZO", "-imagekey", "zlib-level=9", image], proof / "dmg-create.log")
         detach_created_image(image, proof)
@@ -186,6 +192,11 @@ def package(version, output, reuse_go=None):
                 raise ValueError("Mounted product manifest differs from the verified build")
             if not (mount / "Applications").is_symlink() or os.readlink(mount / "Applications") != "/Applications":
                 raise ValueError("DMG has no drag-to-Applications installation target")
+            cli = mount / cli_installer.name
+            if cli.is_symlink() or not os.access(cli, os.X_OK) or cli.read_bytes() != cli_source.read_bytes():
+                raise ValueError("Missing or modified opengoland CLI installer on the mounted image")
+            if not os.access(mounted / "Contents/bin/opengoland", os.X_OK):
+                raise ValueError("The bundled opengoland launcher is not executable")
             run(["codesign", "--verify", "--deep", "--strict", mounted], proof / "mounted-signature.log")
             run(["ditto", mounted, installed], proof / "install-copy.log")
         finally:

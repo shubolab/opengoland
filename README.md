@@ -62,6 +62,8 @@ Choose your platform to download the latest available installer, including previ
 
 [SHA256SUMS](https://vibecodingworks.github.io/.github/?latest=opengoland/checksums) · [All releases](https://github.com/vibecodingworks/opengoland/releases) · [Installation and platform requirements](docs/installation.md)
 
+On macOS, [set up `opengoland .`](docs/installation.md#macos-cli) to open the current project from Terminal.
+
 The distribution includes its JVM, Go SDK, gopls and Delve. No IDE account, payment or subscription
 is required. Git/GitHub/private-repository authentication remains available.
 

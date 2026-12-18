@@ -40,6 +40,8 @@
 
 [SHA256SUMS](https://vibecodingworks.github.io/.github/?latest=opengoland/checksums) · [所有版本](https://github.com/vibecodingworks/opengoland/releases)
 
+macOS 终端里用 [`opengoland .`](docs/installation.md#macos-cli) 打开当前项目。
+
 安装包自带 JVM（运行 IDE 所需的 Java 环境）、**Go 1.26.10、gopls 0.24.0，以及基于 Delve 1.27.2 的补丁构建**。基本的 Go 编辑、构建与测试无需另装 Java、Go 或语言服务工具；也可以选择自己安装的 Go SDK。
 
 每个发布版本提供 `.exe`、`.dmg`、`SHA256SUMS` 和各安装包的构建与安装验证记录。已公开版本的安装包不会原地替换，后续修改使用新版本号。
